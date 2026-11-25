@@ -41,12 +41,12 @@
         }
     </style>
 </head>
-<body class="bg-deepnavy min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+<body class="bg-deepnavy min-h-screen flex items-center justify-center p-4 py-8 sm:py-12 relative overflow-y-auto">
 
     <!-- Ambient Ocean Lighting Background -->
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-oceanblue/40 via-navyink to-deepnavy pointer-events-none"></div>
+    <div class="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-oceanblue/40 via-navyink to-deepnavy pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-md w-full bg-navyink/90 backdrop-blur-2xl rounded-3xl p-8 sm:p-10 shadow-2xl border border-steelblue/30 text-slate-100">
+    <div class="relative z-10 max-w-md w-full bg-navyink/90 backdrop-blur-2xl rounded-3xl p-8 sm:p-10 shadow-2xl border border-steelblue/30 text-slate-100 my-auto">
 
         <!-- Top Back Link -->
         <div class="mb-6">

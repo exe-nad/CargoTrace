@@ -40,17 +40,21 @@
         }
     </style>
 </head>
-<body class="bg-deepnavy min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+<body class="bg-deepnavy min-h-screen flex items-center justify-center p-4 py-8 sm:py-12 relative overflow-y-auto">
 
     <!-- Ambient Ocean Lighting Background -->
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-oceanblue/40 via-navyink to-deepnavy pointer-events-none"></div>
+    <div class="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-oceanblue/40 via-navyink to-deepnavy pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-xl w-full bg-navyink/90 backdrop-blur-2xl rounded-3xl p-8 sm:p-10 shadow-2xl border border-steelblue/30 text-slate-100 my-8">
-        <!-- Top Back Link -->
-        <div class="mb-4">
+    <div class="relative z-10 max-w-xl w-full bg-navyink/95 backdrop-blur-2xl rounded-3xl p-6 sm:p-10 shadow-2xl border border-steelblue/40 text-slate-100 my-auto">
+        <!-- Top Navigation -->
+        <div class="flex items-center justify-between pb-3 border-b border-steelblue/20 mb-5">
             <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-steelblue hover:text-cargogold-400 transition">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span>Kembali ke Beranda (Welcome)</span>
+                <span>Kembali ke Beranda</span>
+            </a>
+            <a href="{{ route('login') }}" class="text-xs font-semibold text-cargogold-400 hover:text-cargogold-300 hover:underline flex items-center gap-1.5">
+                <span>Sudah Punya Akun?</span>
+                <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
             </a>
         </div>
 
@@ -203,17 +207,27 @@
                 </div>
             </div>
 
-            <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-cargogold-600 via-cargogold-500 to-amber-600 hover:brightness-110 text-deepnavy font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl transition shadow-lg shadow-cargogold-600/25 mt-3 flex items-center justify-center gap-2">
-                <span>Daftar Akun & Buka Dashboard</span>
-                <i class="fa-solid fa-arrow-right text-xs"></i>
-            </button>
+            <!-- Action Buttons: Tombol Masuk & Tombol Kembali/Batal -->
+            <div class="pt-4 border-t border-steelblue/30 flex flex-col sm:flex-row items-center gap-3 mt-4">
+                <!-- Tombol Kembali / Batal -->
+                <a href="{{ url('/') }}" class="w-full sm:w-auto order-2 sm:order-1 px-6 py-3.5 rounded-xl bg-deepnavy/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-steelblue/40 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                    <span>Kembali / Batal</span>
+                </a>
+
+                <!-- Tombol Masuk / Proses Registrasi -->
+                <button type="submit" class="w-full sm:flex-1 order-1 sm:order-2 py-3.5 px-6 rounded-xl bg-gradient-to-r from-cargogold-600 via-cargogold-500 to-amber-600 hover:brightness-110 text-deepnavy font-black text-xs sm:text-sm uppercase tracking-wider transition shadow-lg shadow-cargogold-600/30 flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-arrow-right-to-bracket text-sm"></i>
+                    <span>Masuk & Buka Dashboard</span>
+                </button>
+            </div>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-steelblue/20 text-center">
+        <div class="mt-5 pt-4 border-t border-steelblue/20 text-center">
             <p class="text-xs text-slate-400">
                 Sudah memiliki akun terdaftar?
                 <a href="{{ route('login') }}" class="text-cargogold-400 font-bold hover:underline ml-1">
-                    Masuk ke Portal &rarr;
+                    Masuk ke Portal Login &rarr;
                 </a>
             </p>
         </div>
