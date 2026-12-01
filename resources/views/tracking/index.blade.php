@@ -32,6 +32,47 @@
         </div>
     </div>
 
+    <!-- Global Live Multi-Route Telemetry Map -->
+    <div class="bg-navyink/90 rounded-3xl p-6 border border-steelblue/30 shadow-xl shadow-deepnavy/50 backdrop-blur-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+            <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <h3 class="text-lg font-black text-white tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-cargogold-400"></i>
+                        <span>Peta Rute Pengiriman Global (Live Tracks)</span>
+                    </h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-oceanblue/40 text-cyan-300 border border-steelblue/40">
+                        {{ count($mapRoutes ?? []) }} Jalur Aktif
+                    </span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">
+                    <span class="text-cargogold-400 font-semibold">Klik 1x jalur/titik</span> untuk bubble status, kendala &amp; cuaca &bull;
+                    <span class="text-cyan-400 font-semibold">Double-click jalur</span> untuk masuk <b>Mode Navigasi 3D Datar</b> (Kapal / Pesawat / Truk).
+                </p>
+            </div>
+
+            <!-- Interactive Legend & Quick Mode Filter -->
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-cyan-300">
+                    <i class="fa-solid fa-ship"></i> Laut (Kapal)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-sky-300">
+                    <i class="fa-solid fa-plane-up"></i> Udara (Pesawat)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-cargogold-400">
+                    <i class="fa-solid fa-truck-moving"></i> Darat (Truk)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-rose-500/40 text-rose-300">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> Kendala / Delay
+                </span>
+            </div>
+        </div>
+
+        <div class="relative w-full h-[460px] rounded-2xl overflow-hidden border border-steelblue/40 shadow-inner z-10">
+            <div id="trackingGlobalMap" class="w-full h-full"></div>
+        </div>
+    </div>
+
     <!-- Active In-Transit Highlights (Aligned to Ocean & Navy Palette) -->
     <div class="bg-navyink/90 rounded-2xl p-6 border border-steelblue/30 shadow-xl shadow-deepnavy/50">
         <div class="flex items-center justify-between mb-4">
@@ -46,9 +87,15 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             @forelse($activeShipments as $s)
+                @php
+                    $mode = $s->getTransportMode();
+                    $modeIcon = $mode === 'air' ? 'fa-plane-up text-sky-400' : ($mode === 'land' ? 'fa-truck-moving text-cargogold-400' : 'fa-ship text-cyan-400');
+                    $modeName = $mode === 'air' ? 'Udara' : ($mode === 'land' ? 'Darat' : 'Laut');
+                @endphp
                 <div class="p-5 rounded-2xl border border-steelblue/30 bg-deepnavy/80 hover:bg-oceanblue/25 hover:border-cargogold-500/50 hover:shadow-lg transition group">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="font-mono text-xs font-bold text-cargogold-400 group-hover:underline">
+                        <span class="font-mono text-xs font-bold text-cargogold-400 flex items-center gap-1.5">
+                            <i class="fa-solid {{ $modeIcon }}"></i>
                             {{ $s->shipment_number }}
                         </span>
                         @if($s->is_delayed)
@@ -58,14 +105,28 @@
                         @endif
                     </div>
 
-                    <div class="text-xs font-bold text-slate-100 mb-1">
-                        {{ $s->origin?->city }} &rarr; {{ $s->destination?->city }}
+                    <div class="text-xs font-bold text-slate-100 mb-1 flex items-center gap-1.5">
+                        <span>{{ $s->origin?->city }}</span>
+                        <i class="fa-solid fa-arrow-right text-[10px] text-cargogold-400"></i>
+                        <span>{{ $s->destination?->city }}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">
+                        Moda: <span class="text-slate-200 font-semibold">{{ $modeName }}</span> &bull; Carrier: <b class="text-slate-300">{{ $s->carrier?->name }}</b>
                     </div>
 
-                    <div class="text-[11px] text-slate-400 flex items-center justify-between mt-3 pt-3 border-t border-navyink">
-                        <span>Carrier: <b class="text-slate-300">{{ $s->carrier?->name }}</b></span>
+                    <div class="text-[11px] flex items-center justify-between gap-2 mt-3 pt-3 border-t border-navyink">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="focusGlobalRoute('{{ $s->shipment_number }}')"
+                                class="px-2.5 py-1 rounded-lg bg-navyink hover:bg-oceanblue/50 text-cyan-300 border border-steelblue/30 font-semibold transition cursor-pointer" title="Lihat Info Bubble di Peta">
+                                <i class="fa-solid fa-location-dot mr-1"></i>Lihat Rute
+                            </button>
+                            <button type="button" onclick="window.CargoTraceNav3D.openByNumber('{{ $s->shipment_number }}')"
+                                class="px-2.5 py-1 rounded-lg bg-cargogold-500/20 hover:bg-cargogold-500 hover:text-deepnavy text-cargogold-400 border border-cargogold-500/40 font-bold transition cursor-pointer" title="Navigasi 3D Datar">
+                                <i class="fa-solid fa-cube mr-1"></i>3D Datar
+                            </button>
+                        </div>
                         <a href="{{ route('tracking.show', $s->shipment_number) }}" class="text-cyan-400 font-bold hover:text-cyan-300 hover:underline flex items-center gap-1 font-mono">
-                            Track <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            Detail <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </a>
                     </div>
                 </div>
@@ -79,3 +140,38 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    let globalTrackingMap = null;
+    let globalRouteRegistry = null;
+
+    function focusGlobalRoute(shipmentNumber) {
+        if (!globalTrackingMap || !globalRouteRegistry || !globalRouteRegistry.routeLayers[shipmentNumber]) return;
+        const layerInfo = globalRouteRegistry.routeLayers[shipmentNumber];
+        document.getElementById('trackingGlobalMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+            globalTrackingMap.fitBounds(layerInfo.bounds, { padding: [50, 50], maxZoom: 6 });
+            layerInfo.openBubble();
+        }, 300);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const routes = {!! json_encode($mapRoutes ?? []) !!};
+        globalTrackingMap = L.map('trackingGlobalMap', {
+            center: [25.0, 10.0],
+            zoom: 2,
+            worldCopyJump: true,
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            maxZoom: 18,
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+        }).addTo(globalTrackingMap);
+
+        globalRouteRegistry = window.CargoTraceMaps.renderRoutesOnLeaflet(globalTrackingMap, routes, {
+            compact: false,
+        });
+    });
+</script>
+@endpush

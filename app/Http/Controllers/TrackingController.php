@@ -18,23 +18,33 @@ class TrackingController extends Controller
         protected ExternalApiService $externalApiService
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = Auth::user();
         $queryNumber = $request->input('number');
-
-        $activeShipments = Shipment::query()->forUser($user)
-            ->whereIn('current_status', ['PICKED_UP', 'IN_TRANSIT'])
-            ->with(['origin', 'destination', 'carrier'])
-            ->latest()
-            ->limit(10)
-            ->get();
 
         if ($queryNumber) {
             return $this->show($queryNumber);
         }
 
-        return view('tracking.index', compact('activeShipments'));
+        $activeShipments = Shipment::query()->forUser($user)
+            ->whereIn('current_status', ['PICKED_UP', 'IN_TRANSIT'])
+            ->with(['origin', 'destination', 'currentLocation', 'carrier', 'customer', 'trackingEvents', 'exceptions'])
+            ->latest()
+            ->limit(12)
+            ->get();
+
+        // Include additional recent routes if active list is short so the global map showcases Sea, Air, and Land tracks
+        $allMapShipments = Shipment::query()->forUser($user)
+            ->with(['origin', 'destination', 'currentLocation', 'carrier', 'customer', 'trackingEvents', 'exceptions'])
+            ->whereIn('current_status', ['IN_TRANSIT', 'PICKED_UP', 'BOOKED', 'DELIVERED'])
+            ->latest()
+            ->limit(15)
+            ->get();
+
+        $mapRoutes = $allMapShipments->map(fn ($s) => $s->toMapRoutePayload())->values();
+
+        return view('tracking.index', compact('activeShipments', 'mapRoutes'));
     }
 
     public function show(string $number): View|RedirectResponse
@@ -104,8 +114,9 @@ class TrackingController extends Controller
         ];
 
         $locations = Location::orderBy('name')->get();
+        $routePayload = $shipment->toMapRoutePayload();
 
-        return view('tracking.show', compact('shipment', 'weatherData', 'waypoints', 'locations'));
+        return view('tracking.show', compact('shipment', 'weatherData', 'waypoints', 'locations', 'routePayload'));
     }
 
     public function printWaybill(string $number): View|RedirectResponse

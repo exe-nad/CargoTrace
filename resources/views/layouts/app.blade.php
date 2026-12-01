@@ -48,6 +48,9 @@
     <!-- Leaflet.js CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
+    <!-- MapLibre GL JS CSS (3D Perspective Navigation) -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -62,6 +65,68 @@
             color: #facc15;
             border-left: 4px solid #d4af37;
         }
+
+        /* Dark Ocean Info Bubble Popup Styling for Leaflet */
+        .cargotrace-popup .leaflet-popup-content-wrapper {
+            background: rgba(17, 26, 51, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(58, 124, 165, 0.45);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(6, 12, 29, 0.75);
+            color: #f1f5f9;
+            padding: 2px;
+        }
+        .cargotrace-popup .leaflet-popup-tip {
+            background: rgba(17, 26, 51, 0.96);
+            border: 1px solid rgba(58, 124, 165, 0.45);
+        }
+        .cargotrace-popup .leaflet-popup-close-button {
+            color: #94a3b8 !important;
+            padding: 6px 8px 0 0 !important;
+        }
+        .cargotrace-popup .leaflet-popup-close-button:hover {
+            color: #facc15 !important;
+        }
+
+        /* 3D Vehicle Trails & Animations */
+        .ct-vehicle-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ct-vehicle-sea .ct-wake {
+            position: absolute;
+            bottom: -18px;
+            width: 34px;
+            height: 28px;
+            background: radial-gradient(ellipse at top, rgba(56, 189, 248, 0.55) 0%, rgba(255,255,255,0.2) 45%, transparent 75%);
+            clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+            animation: wakePulse 1.4s ease-in-out infinite;
+        }
+        .ct-vehicle-air .ct-contrail {
+            position: absolute;
+            bottom: -24px;
+            width: 3px;
+            height: 30px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.75), transparent);
+            filter: blur(1px);
+        }
+        .ct-vehicle-air .ct-contrail-l { left: 20px; }
+        .ct-vehicle-air .ct-contrail-r { right: 20px; }
+        .ct-vehicle-land .ct-headlights {
+            position: absolute;
+            top: -26px;
+            width: 44px;
+            height: 36px;
+            background: radial-gradient(ellipse at bottom, rgba(254, 240, 138, 0.5) 0%, transparent 75%);
+            clip-path: polygon(32% 100%, 68% 100%, 100% 0%, 0% 0%);
+        }
+        @keyframes wakePulse {
+            0%, 100% { opacity: 0.65; transform: scaleY(1); }
+            50% { opacity: 1; transform: scaleY(1.15); }
+        }
+        .ct-route-line { cursor: pointer; }
         /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -377,8 +442,13 @@
 
     </div>
 
-    <!-- Leaflet.js -->
+    <!-- 3D Navigation Modal Component -->
+    @include('components.navigation-3d-modal')
+
+    <!-- Leaflet.js & MapLibre GL JS (3D Horizon Perspective Engine) -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="{{ asset('js/cargotrace-maps.js') }}"></script>
 
     <!-- UI Scripts for Notification, Theme, and Multilingual -->
     <script>

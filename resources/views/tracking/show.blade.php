@@ -49,15 +49,24 @@
 
         <!-- Map Section (Col span 8) -->
         <div class="lg:col-span-8 bg-navyink/90 rounded-2xl p-6 border border-steelblue/30 shadow-lg shadow-deepnavy/40 flex flex-col backdrop-blur-md">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div>
-                    <h3 class="text-base font-bold text-white">Multimodal Route & Checkpoint Trajectory</h3>
-                    <p class="text-xs text-slate-400">OpenStreetMap & Leaflet.js live interactive geo-mapping</p>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <span>Multimodal Route & Checkpoint Trajectory</span>
+                    </h3>
+                    <p class="text-xs text-slate-400">
+                        <span class="text-cargogold-400 font-semibold">Klik jalur/titik</span> untuk info cuaca &amp; kendala &bull;
+                        <span class="text-cyan-400 font-semibold">Double-click jalur</span> untuk Mode 3D Mendatar
+                    </p>
                 </div>
-                <div class="flex items-center gap-2 text-xs font-medium text-slate-300">
-                    <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Origin</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-cyan-400"></span> Waypoint</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-400"></span> Destination</span>
+                <div class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-300">
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Origin</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Waypoint</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Dest</span>
+                    <button type="button" onclick="window.CargoTraceNav3D.open(window.__currentTrackingRoute)"
+                        class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cargogold-600 to-amber-500 hover:brightness-110 text-deepnavy font-black text-xs transition shadow-md flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-cube"></i> Navigasi 3D Datar
+                    </button>
                 </div>
             </div>
 
@@ -392,70 +401,26 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const waypoints = {!! json_encode($waypoints) !!};
+    window.__currentTrackingRoute = {!! json_encode($routePayload) !!};
 
-        if (waypoints.length === 0) return;
+    document.addEventListener('DOMContentLoaded', function () {
+        const route = window.__currentTrackingRoute;
+        if (!route || !route.waypoints || route.waypoints.length === 0) return;
 
         // Initialize Leaflet map
-        const map = L.map('trackingFullMap').setView([waypoints[0].lat, waypoints[0].lng], 4);
+        const map = L.map('trackingFullMap', {
+            worldCopyJump: true,
+        }).setView([route.waypoints[0].lat, route.waypoints[0].lng], 4);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
             maxZoom: 18,
-            attribution: '&copy; OpenStreetMap contributors'
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
         }).addTo(map);
 
-        const latLngs = [];
-
-        waypoints.forEach((wp, i) => {
-            latLngs.push([wp.lat, wp.lng]);
-
-            let markerColor = '#0284c7'; // cyan
-            if (wp.type === 'ORIGIN') markerColor = '#2563eb'; // blue
-            if (wp.type === 'DESTINATION') markerColor = '#10b981'; // green
-            if (wp.type === 'EXCEPTION') markerColor = '#f43f5e'; // red
-
-            const circleMarker = L.circleMarker([wp.lat, wp.lng], {
-                radius: i === 0 || i === waypoints.length - 1 ? 8 : 6,
-                fillColor: markerColor,
-                color: '#ffffff',
-                weight: 2,
-                opacity: 1,
-                fillOpacity: 0.9
-            }).addTo(map);
-
-            circleMarker.bindPopup(`
-                <div style="font-family: sans-serif; font-size: 12px; line-height: 1.4;">
-                    <b style="color: ${markerColor}">${wp.label}</b><br>
-                    <span>${wp.city || ''}</span><br>
-                    <span style="color: #64748b; font-size: 11px;">Time: ${wp.time || 'N/A'}</span>
-                    ${wp.desc ? `<p style="margin-top: 4px; font-size: 11px;">${wp.desc}</p>` : ''}
-                </div>
-            `);
+        window.CargoTraceMaps.renderRoutesOnLeaflet(map, [route], {
+            compact: false,
+            focusNumber: route.number,
         });
-
-        // Draw polyline connecting all waypoints
-        const polyline = L.polyline(latLngs, {
-            color: '#0891b2',
-            weight: 3.5,
-            opacity: 0.85,
-            dashArray: '5, 8'
-        }).addTo(map);
-
-        // Highlight current/latest active position with pulsating beacon
-        if (waypoints.length > 1) {
-            const currentWp = waypoints[waypoints.length - 2] || waypoints[waypoints.length - 1];
-            L.circle([currentWp.lat, currentWp.lng], {
-                radius: 45000,
-                color: '#06b6d4',
-                fillColor: '#22d3ee',
-                fillOpacity: 0.25,
-                weight: 1.5
-            }).addTo(map);
-        }
-
-        // Fit map bounds to show all waypoints
-        map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
     });
 </script>
 @endpush

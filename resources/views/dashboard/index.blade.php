@@ -139,7 +139,9 @@
                     Expand <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
             </div>
-            <p class="text-xs text-duskblue mb-3">Real-time shipment routes and active GPS vectors</p>
+            <p class="text-[11px] text-slate-400 mb-3">
+                <span class="text-cargogold-400">Klik jalur</span> info cuaca/kendala &bull; <span class="text-cyan-400">Double-click</span> mode 3D datar
+            </p>
 
             <div class="relative flex-1 min-h-[220px] rounded-xl overflow-hidden border border-steelblue/30 z-10">
                 <div id="dashboardMiniMap" class="w-full h-full min-h-[220px]"></div>
@@ -335,37 +337,25 @@
             }
         });
 
-        // 3. Mini Leaflet Map Preview
+        // 3. Interactive Multi-Route Leaflet Map Preview
         const map = L.map('dashboardMiniMap', {
             zoomControl: false,
-            attributionControl: false
-        }).setView([37.0902, -95.7129], 3);
+            attributionControl: false,
+            worldCopyJump: true
+        }).setView([25.0, 10.0], 2);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
             maxZoom: 18,
         }).addTo(map);
 
         L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-        // Plot preview markers A, B, C matching screenshot
-        const pinA = L.marker([33.74318, -118.26725]).addTo(map).bindPopup("<b>Point A: Los Angeles Hub</b><br>Status: Dispatched");
-        const pinB = L.marker([32.77666, -96.79699]).addTo(map).bindPopup("<b>Point B: Dallas Interchange</b><br>Status: Checkpoint");
-        const pinC = L.marker([41.87811, -87.62980]).addTo(map).bindPopup("<b>Point C: Chicago Destination</b><br>Status: Expected Inbound");
-
-        // Route polyline connecting A -> B -> C
-        const routeCoords = [
-            [33.74318, -118.26725],
-            [35.0, -110.0],
-            [32.77666, -96.79699],
-            [38.0, -92.0],
-            [41.87811, -87.62980]
-        ];
-        L.polyline(routeCoords, {
-            color: '#0284c7',
-            weight: 3.5,
-            opacity: 0.85,
-            dashArray: '6, 6'
-        }).addTo(map);
+        const dashboardRoutes = {!! json_encode($mapShipments ?? []) !!};
+        if (dashboardRoutes.length > 0 && window.CargoTraceMaps) {
+            window.CargoTraceMaps.renderRoutesOnLeaflet(map, dashboardRoutes, {
+                compact: true,
+            });
+        }
     });
 </script>
 @endpush

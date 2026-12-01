@@ -66,36 +66,15 @@ class DashboardController extends Controller
         // Calculate average delay rate percentage
         $averageDelayRate = $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0.0;
 
-        // 4. Map Preview Data (Top active in-transit shipments with coordinates)
+        // 4. Map Preview Data (Active & recent shipments with full route coordinates & mode telemetry)
         $mapShipments = (clone $shipmentsQuery)
-            ->with(['origin', 'destination', 'currentLocation', 'latestTrackingEvent'])
-            ->whereIn('current_status', ['IN_TRANSIT', 'PICKED_UP'])
-            ->limit(10)
+            ->with(['origin', 'destination', 'currentLocation', 'carrier', 'customer', 'trackingEvents', 'exceptions'])
+            ->whereIn('current_status', ['IN_TRANSIT', 'PICKED_UP', 'BOOKED', 'DELIVERED'])
+            ->latest()
+            ->limit(12)
             ->get()
-            ->map(function ($s) {
-                return [
-                    'number' => $s->shipment_number,
-                    'status' => $s->current_status,
-                    'is_delayed' => $s->is_delayed,
-                    'origin' => [
-                        'name' => $s->origin->name,
-                        'city' => $s->origin->city,
-                        'lat' => $s->origin->latitude,
-                        'lng' => $s->origin->longitude,
-                    ],
-                    'destination' => [
-                        'name' => $s->destination->name,
-                        'city' => $s->destination->city,
-                        'lat' => $s->destination->latitude,
-                        'lng' => $s->destination->longitude,
-                    ],
-                    'current' => $s->currentLocation ? [
-                        'name' => $s->currentLocation->name,
-                        'lat' => $s->currentLocation->latitude,
-                        'lng' => $s->currentLocation->longitude,
-                    ] : null,
-                ];
-            });
+            ->map(fn ($s) => $s->toMapRoutePayload())
+            ->values();
 
         // 5. Recent Shipments Table (Slide 10 & Mockup)
         $filters = $request->only(['search', 'status', 'carrier_id', 'is_delayed']);

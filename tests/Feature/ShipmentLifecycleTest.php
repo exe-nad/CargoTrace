@@ -116,4 +116,78 @@ class ShipmentLifecycleTest extends TestCase
         // Terminal status reversal must fail
         $service->transitionStatus($shipment, 'IN_TRANSIT', $this->operator);
     }
+
+    public function test_shipment_detects_transport_modes_and_generates_map_payload(): void
+    {
+        $airCarrier = Carrier::create(['code' => 'AIRX', 'name' => 'DHL Air Express', 'service_type' => 'Air & Overland Express']);
+        $landCarrier = Carrier::create(['code' => 'LNDX', 'name' => 'CargoPro Land', 'service_type' => 'Heavy Freight & Rail']);
+        $seaCarrier = Carrier::create(['code' => 'SEAX', 'name' => 'Maersk Ocean', 'service_type' => 'Ocean Container Lines']);
+
+        $sAir = Shipment::create([
+            'shipment_number' => 'SHP-AIR-101',
+            'customer_id' => $this->operator->id,
+            'carrier_id' => $airCarrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'cargo_type' => 'Express Parcels',
+            'total_weight' => 300,
+            'total_volume' => 2,
+            'expected_departure' => Carbon::now(),
+            'expected_arrival' => Carbon::now()->addDays(1),
+            'estimated_arrival' => Carbon::now()->addDays(1),
+            'current_status' => 'IN_TRANSIT',
+        ]);
+
+        $sLand = Shipment::create([
+            'shipment_number' => 'SHP-LAND-102',
+            'customer_id' => $this->operator->id,
+            'carrier_id' => $landCarrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'cargo_type' => 'Industrial Equipment',
+            'total_weight' => 4000,
+            'total_volume' => 20,
+            'expected_departure' => Carbon::now(),
+            'expected_arrival' => Carbon::now()->addDays(2),
+            'estimated_arrival' => Carbon::now()->addDays(2),
+            'current_status' => 'IN_TRANSIT',
+        ]);
+
+        $sSea = Shipment::create([
+            'shipment_number' => 'SHP-SEA-103',
+            'customer_id' => $this->operator->id,
+            'carrier_id' => $seaCarrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'cargo_type' => 'Bulk Containers',
+            'total_weight' => 15000,
+            'total_volume' => 60,
+            'expected_departure' => Carbon::now(),
+            'expected_arrival' => Carbon::now()->addDays(10),
+            'estimated_arrival' => Carbon::now()->addDays(10),
+            'current_status' => 'IN_TRANSIT',
+        ]);
+
+        $this->assertEquals('air', $sAir->getTransportMode());
+        $this->assertEquals('land', $sLand->getTransportMode());
+        $this->assertEquals('sea', $sSea->getTransportMode());
+
+        $payload = $sAir->toMapRoutePayload();
+        $this->assertEquals('SHP-AIR-101', $payload['number']);
+        $this->assertEquals('air', $payload['transport_mode']);
+        $this->assertCount(2, $payload['waypoints']);
+
+        // Verify tracking pages render global map, 3D modal, and route payload
+        $indexResp = $this->actingAs($this->operator)->get('/tracking');
+        $indexResp->assertStatus(200);
+        $indexResp->assertSee('trackingGlobalMap');
+        $indexResp->assertSee('nav3dModal');
+        $indexResp->assertSee('SHP-AIR-101');
+
+        $showResp = $this->actingAs($this->operator)->get('/tracking/SHP-SEA-103');
+        $showResp->assertStatus(200);
+        $showResp->assertSee('trackingFullMap');
+        $showResp->assertSee('Navigasi 3D Datar');
+        $showResp->assertSee('nav3dModal');
+    }
 }
