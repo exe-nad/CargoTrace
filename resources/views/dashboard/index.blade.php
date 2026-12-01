@@ -134,17 +134,24 @@
         <!-- Card 3: Shipment Map (Col span 4) -->
         <div class="lg:col-span-4 bg-navyink/90 rounded-2xl p-6 border border-steelblue/30 shadow-xl shadow-deepnavy/50 flex flex-col">
             <div class="flex items-center justify-between mb-1">
-                <h3 class="text-base font-bold text-white tracking-wide">Shipment Map</h3>
-                <a href="{{ route('tracking.index') }}" class="text-xs text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 transition">
-                    Expand <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                <h3 class="text-base font-bold text-white tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-earth-asia text-cargogold-400"></i>
+                    <span>Shipment Map</span>
+                </h3>
+                <a href="{{ route('maps.globe') }}" class="px-2.5 py-1 rounded-lg bg-oceanblue/60 hover:bg-oceanblue text-cargogold-400 border border-steelblue/40 text-[11px] font-bold flex items-center gap-1 transition shadow-sm">
+                    <i class="fa-solid fa-globe text-[10px]"></i> Ruang Globe 3D
                 </a>
             </div>
             <p class="text-[11px] text-slate-400 mb-3">
-                <span class="text-cargogold-400">Klik jalur</span> info cuaca/kendala &bull; <span class="text-cyan-400">Double-click</span> mode 3D datar
+                <span class="text-cargogold-400 font-semibold">Klik peta</span> untuk masuk Ruang Globe Dunia &bull; <span class="text-cyan-400">Klik jalur</span> untuk info
             </p>
 
-            <div class="relative flex-1 min-h-[220px] rounded-xl overflow-hidden border border-steelblue/30 z-10">
+            <div class="relative flex-1 min-h-[220px] rounded-xl overflow-hidden border border-steelblue/30 z-10 group cursor-pointer">
                 <div id="dashboardMiniMap" class="w-full h-full min-h-[220px]"></div>
+                <a href="{{ route('maps.globe') }}"
+                   class="pointer-events-auto absolute bottom-2 left-2 z-[400] px-2.5 py-1 rounded-lg bg-deepnavy/90 hover:bg-cargogold-500 hover:text-deepnavy text-cyan-300 border border-steelblue/50 text-[10px] font-bold shadow-lg backdrop-blur-md transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-expand text-[9px]"></i> Buka Globe Dunia
+                </a>
             </div>
         </div>
 
@@ -344,7 +351,7 @@
             worldCopyJump: true
         }).setView([25.0, 10.0], 2);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 18,
         }).addTo(map);
 
@@ -356,6 +363,11 @@
                 compact: true,
             });
         }
+
+        // Clicking directly on map canvas enters dedicated Globe 3D Room
+        map.on('click', function () {
+            window.location.href = "{{ route('maps.globe') }}";
+        });
     });
 </script>
 @endpush

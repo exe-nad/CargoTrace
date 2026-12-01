@@ -189,5 +189,13 @@ class ShipmentLifecycleTest extends TestCase
         $showResp->assertSee('trackingFullMap');
         $showResp->assertSee('Navigasi 3D Datar');
         $showResp->assertSee('nav3dModal');
+
+        // Verify dedicated 3D Earth Globe workspace (/maps)
+        $globeResp = $this->actingAs($this->operator)->get('/maps?focus=SHP-SEA-103');
+        $globeResp->assertStatus(200);
+        $globeResp->assertSee('globeCanvas');
+        $globeResp->assertSee('Bendera Negara');
+        $globeResp->assertSee('SHP-SEA-103');
+        $globeResp->assertSee('cargotrace-globe.js');
     }
 }

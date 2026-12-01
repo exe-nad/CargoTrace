@@ -41,7 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
     Route::post('/shipments/{id}/transition', [ShipmentController::class, 'transition'])->name('shipments.transition');
 
-    // Tracking
+    // Tracking & Dedicated 3D Globe Map Room
+    Route::get('/maps', [TrackingController::class, 'globe'])->name('maps.globe');
     Route::get('/tracking', [TrackingController::class, 'index'])->name('tracking.index');
     Route::get('/tracking/{number}', [TrackingController::class, 'show'])->name('tracking.show');
     Route::get('/tracking/{number}/print', [TrackingController::class, 'printWaybill'])->name('tracking.print');

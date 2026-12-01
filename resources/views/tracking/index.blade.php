@@ -51,25 +51,31 @@
                 </p>
             </div>
 
-            <!-- Interactive Legend & Quick Mode Filter -->
+            <!-- Interactive Legend & Globe Room Launch Button -->
             <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-cyan-300">
-                    <i class="fa-solid fa-ship"></i> Laut (Kapal)
+                    <i class="fa-solid fa-ship"></i> Laut
                 </span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-sky-300">
-                    <i class="fa-solid fa-plane-up"></i> Udara (Pesawat)
+                    <i class="fa-solid fa-plane-up"></i> Udara
                 </span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-cargogold-400">
-                    <i class="fa-solid fa-truck-moving"></i> Darat (Truk)
+                    <i class="fa-solid fa-truck-moving"></i> Darat
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-rose-500/40 text-rose-300">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> Kendala / Delay
-                </span>
+                <a href="{{ route('maps.globe') }}"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cargogold-600 to-amber-500 hover:brightness-110 text-deepnavy font-black text-xs shadow-md transition">
+                    <i class="fa-solid fa-earth-asia"></i> Buka Ruang Globe 3D
+                </a>
             </div>
         </div>
 
-        <div class="relative w-full h-[460px] rounded-2xl overflow-hidden border border-steelblue/40 shadow-inner z-10">
+        <div class="relative w-full h-[460px] rounded-2xl overflow-hidden border border-steelblue/40 shadow-inner z-10 cursor-pointer">
             <div id="trackingGlobalMap" class="w-full h-full"></div>
+            <a href="{{ route('maps.globe') }}"
+               class="pointer-events-auto absolute bottom-3 left-3 z-[400] px-3 py-1.5 rounded-xl bg-navyink/90 hover:bg-cargogold-500 hover:text-deepnavy text-cyan-300 border border-steelblue/50 text-xs font-bold shadow-xl backdrop-blur-md transition flex items-center gap-2">
+                <i class="fa-solid fa-earth-americas text-cargogold-400"></i>
+                <span>Klik area peta untuk masuk Ruang Globe Bumi 3D</span>
+            </a>
         </div>
     </div>
 
@@ -164,13 +170,23 @@
             worldCopyJump: true,
         });
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 18,
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            attribution: '&copy; Esri, World Imagery',
+        }).addTo(globalTrackingMap);
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 18,
+            opacity: 0.85,
         }).addTo(globalTrackingMap);
 
         globalRouteRegistry = window.CargoTraceMaps.renderRoutesOnLeaflet(globalTrackingMap, routes, {
             compact: false,
+        });
+
+        // Clicking empty map space opens dedicated 3D Earth Globe Room
+        globalTrackingMap.on('click', function () {
+            window.location.href = "{{ route('maps.globe') }}";
         });
     });
 </script>

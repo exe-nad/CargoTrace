@@ -47,6 +47,26 @@ class TrackingController extends Controller
         return view('tracking.index', compact('activeShipments', 'mapRoutes'));
     }
 
+    /**
+     * Dedicated Full-Viewport 3D World Globe Map Workspace.
+     */
+    public function globe(Request $request): View
+    {
+        $user = Auth::user();
+        $focusNumber = $request->input('focus');
+
+        $shipments = Shipment::query()->forUser($user)
+            ->with(['origin', 'destination', 'currentLocation', 'carrier', 'customer', 'trackingEvents', 'exceptions'])
+            ->whereIn('current_status', ['IN_TRANSIT', 'PICKED_UP', 'BOOKED', 'DELIVERED'])
+            ->latest()
+            ->limit(25)
+            ->get();
+
+        $mapRoutes = $shipments->map(fn ($s) => $s->toMapRoutePayload())->values();
+
+        return view('maps.globe', compact('mapRoutes', 'focusNumber'));
+    }
+
     public function show(string $number): View|RedirectResponse
     {
         $user = Auth::user();

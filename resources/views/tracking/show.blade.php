@@ -59,10 +59,14 @@
                         <span class="text-cyan-400 font-semibold">Double-click jalur</span> untuk Mode 3D Mendatar
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-300">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-300">
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Origin</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Waypoint</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Dest</span>
+                    <a href="{{ route('maps.globe', ['focus' => $shipment->shipment_number]) }}"
+                        class="px-3 py-1.5 rounded-xl bg-oceanblue/60 hover:bg-oceanblue text-cyan-200 border border-steelblue/40 font-bold text-xs transition shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-earth-asia text-cargogold-400"></i> Globe 3D
+                    </a>
                     <button type="button" onclick="window.CargoTraceNav3D.open(window.__currentTrackingRoute)"
                         class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cargogold-600 to-amber-500 hover:brightness-110 text-deepnavy font-black text-xs transition shadow-md flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-cube"></i> Navigasi 3D Datar
@@ -412,9 +416,14 @@
             worldCopyJump: true,
         }).setView([route.waypoints[0].lat, route.waypoints[0].lng], 4);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 18,
-            attribution: '&copy; OpenStreetMap &copy; CARTO'
+            attribution: '&copy; Esri, World Imagery'
+        }).addTo(map);
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 18,
+            opacity: 0.85,
         }).addTo(map);
 
         window.CargoTraceMaps.renderRoutesOnLeaflet(map, [route], {

@@ -47,12 +47,12 @@
         <div class="flex items-center gap-2">
             <!-- Base Map Tile Switcher -->
             <div class="hidden sm:flex items-center bg-deepnavy/90 p-1 rounded-xl border border-steelblue/30 text-[11px] font-bold">
-                <button type="button" onclick="window.CargoTraceNav3D.setTileStyle('dark')" id="nav3dTileDark"
-                    class="px-2.5 py-1 rounded-lg transition bg-oceanblue text-white">Radar</button>
                 <button type="button" onclick="window.CargoTraceNav3D.setTileStyle('satellite')" id="nav3dTileSat"
-                    class="px-2.5 py-1 rounded-lg transition text-slate-400 hover:text-white">Satelit</button>
+                    class="px-2.5 py-1 rounded-lg transition bg-oceanblue text-white">Satelit</button>
                 <button type="button" onclick="window.CargoTraceNav3D.setTileStyle('streets')" id="nav3dTileStreet"
                     class="px-2.5 py-1 rounded-lg transition text-slate-400 hover:text-white">Jalan</button>
+                <button type="button" onclick="window.CargoTraceNav3D.setTileStyle('dark')" id="nav3dTileDark"
+                    class="px-2.5 py-1 rounded-lg transition text-slate-400 hover:text-white">Radar</button>
             </div>
 
             <a id="nav3dDetailLink" href="#" class="px-3 py-2 rounded-xl bg-oceanblue/40 hover:bg-oceanblue/60 text-cyan-200 border border-steelblue/40 text-xs font-bold transition hidden md:inline-flex items-center gap-1.5">

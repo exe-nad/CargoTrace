@@ -48,8 +48,8 @@
     <!-- Leaflet.js CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-    <!-- MapLibre GL JS CSS (3D Perspective Navigation) -->
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+    <!-- MapLibre GL JS v5 CSS (3D Earth Globe & Perspective Navigation) -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" />
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -86,6 +86,30 @@
         }
         .cargotrace-popup .leaflet-popup-close-button:hover {
             color: #facc15 !important;
+        }
+
+        /* MapLibre 3D Globe Dark Ocean Popup Styling */
+        .cargotrace-gl-popup .maplibregl-popup-content {
+            background: rgba(17, 26, 51, 0.96);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(58, 124, 165, 0.5);
+            border-radius: 16px;
+            box-shadow: 0 22px 45px rgba(6, 12, 29, 0.85);
+            color: #f1f5f9;
+            padding: 12px 14px;
+        }
+        .cargotrace-gl-popup .maplibregl-popup-tip {
+            border-top-color: rgba(17, 26, 51, 0.96) !important;
+            border-bottom-color: rgba(17, 26, 51, 0.96) !important;
+        }
+        .cargotrace-gl-popup .maplibregl-popup-close-button {
+            color: #94a3b8;
+            font-size: 16px;
+            padding: 4px 8px;
+        }
+        .cargotrace-gl-popup .maplibregl-popup-close-button:hover {
+            color: #facc15;
+            background: transparent;
         }
 
         /* 3D Vehicle Trails & Animations */
@@ -189,6 +213,11 @@
             <a href="{{ route('tracking.index') }}" class="flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 {{ request()->routeIs('tracking.*') ? 'sidebar-active font-semibold shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 dark:hover:bg-navyink/60' }}">
                 <i class="fa-solid fa-location-dot w-6 text-base text-cyan-400"></i>
                 <span class="ml-2">Tracking</span>
+            </a>
+
+            <a href="{{ route('maps.globe') }}" class="flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 {{ request()->routeIs('maps.*') ? 'sidebar-active font-semibold shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 dark:hover:bg-navyink/60' }}">
+                <i class="fa-solid fa-earth-asia w-6 text-base text-cargogold-400"></i>
+                <span class="ml-2">Global Globe Map</span>
             </a>
 
             <a href="{{ route('exceptions.index') }}" class="flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 {{ request()->routeIs('exceptions.*') ? 'sidebar-active font-semibold shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800/60 dark:hover:bg-navyink/60' }}">
@@ -436,7 +465,7 @@
         @endif
 
         <!-- Scrollable Page Body -->
-        <main class="flex-1 overflow-y-auto px-8 py-6">
+        <main class="flex-1 overflow-y-auto @yield('main_class', 'px-8 py-6')">
             @yield('content')
         </main>
 
@@ -447,7 +476,7 @@
 
     <!-- Leaflet.js & MapLibre GL JS (3D Horizon Perspective Engine) -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
     <script src="{{ asset('js/cargotrace-maps.js') }}"></script>
 
     <!-- UI Scripts for Notification, Theme, and Multilingual -->

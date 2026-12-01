@@ -216,11 +216,15 @@
                 <!-- Buttons -->
                 <div style="display:flex;align-items:center;gap:6px;">
                     <button type="button" onclick="window.CargoTraceNav3D.openByNumber('${escapeHtml(route.number)}')"
-                        style="flex:1;padding:7px 10px;border-radius:9px;background:linear-gradient(135deg,#d4af37,#eab308);color:#060c1d;font-weight:800;font-size:11px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">
-                        <i class="${meta.iconClass}"></i> Mode 3D Datar
+                        style="flex:1;padding:7px 9px;border-radius:9px;background:linear-gradient(135deg,#d4af37,#eab308);color:#060c1d;font-weight:800;font-size:11px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;">
+                        <i class="${meta.iconClass}"></i> 3D Datar
                     </button>
+                    <a href="/maps?focus=${encodeURIComponent(route.number)}"
+                        style="padding:7px 9px;border-radius:9px;background:rgba(15,76,129,0.75);color:#7dd3fc;border:1px solid rgba(58,124,165,0.5);font-weight:700;font-size:11px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="Lihat di Globe Dunia">
+                        <i class="fa-solid fa-earth-asia"></i> Globe
+                    </a>
                     <a href="${escapeHtml(route.detail_url)}"
-                        style="padding:7px 10px;border-radius:9px;background:rgba(15,76,129,0.65);color:#e0f2fe;border:1px solid rgba(58,124,165,0.45);font-weight:700;font-size:11px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+                        style="padding:7px 9px;border-radius:9px;background:rgba(17,26,51,0.9);color:#e0f2fe;border:1px solid rgba(58,124,165,0.45);font-weight:700;font-size:11px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
                         Detail <i class="fa-solid fa-arrow-right" style="font-size:9px;"></i>
                     </a>
                 </div>
@@ -480,7 +484,7 @@
         vehicleMarker: null,
         currentRoute: null,
         activeMode: 'sea',
-        tileStyle: 'dark',
+        tileStyle: 'satellite',
         pathPoints: [],
         progress: 0.18,
         playing: true,
@@ -498,25 +502,52 @@
                 streets: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
             };
 
+            const sources = {
+                'raster-tiles': {
+                    type: 'raster',
+                    tiles: tileUrls[tileKey] || tileUrls.satellite,
+                    tileSize: 256,
+                    attribution: '&copy; Esri, OpenStreetMap &amp; CargoTrace Telemetry',
+                },
+            };
+
+            const layers = [
+                {
+                    id: 'base-raster',
+                    type: 'raster',
+                    source: 'raster-tiles',
+                    minzoom: 0,
+                    maxzoom: 20,
+                },
+            ];
+
+            if (tileKey === 'satellite') {
+                sources['esri-ref'] = {
+                    type: 'raster',
+                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+                    tileSize: 256,
+                };
+                layers.push({
+                    id: 'sat-labels',
+                    type: 'raster',
+                    source: 'esri-ref',
+                    paint: { 'raster-opacity': 0.85 },
+                });
+            }
+
             return {
                 version: 8,
-                sources: {
-                    'raster-tiles': {
-                        type: 'raster',
-                        tiles: tileUrls[tileKey] || tileUrls.dark,
-                        tileSize: 256,
-                        attribution: '&copy; OpenStreetMap &amp; CargoTrace Telemetry',
-                    },
+                projection: {
+                    type: ['interpolate', ['linear'], ['zoom'], 3, 'globe', 5, 'mercator'],
                 },
-                layers: [
-                    {
-                        id: 'base-raster',
-                        type: 'raster',
-                        source: 'raster-tiles',
-                        minzoom: 0,
-                        maxzoom: 20,
-                    },
-                ],
+                sky: {
+                    'sky-color': '#030816',
+                    'sky-horizon-blend': 0.4,
+                    'horizon-color': '#0f4c81',
+                    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.7, 7, 0.15],
+                },
+                sources,
+                layers,
             };
         },
 
