@@ -85,6 +85,21 @@
         };
     }
 
+    function getRouteStatusTheme(route) {
+        const hasIssue = Boolean(route?.is_delayed || route?.exception?.has_exception);
+        if (hasIssue) {
+            return { key: 'issue', hex: '#f43f5e', cssClass: 'ct-status-red', label: 'Kendala / Delay' };
+        }
+        if (route?.status === 'DELIVERED') {
+            return { key: 'delivered', hex: '#10b981', cssClass: 'ct-status-delivered', label: 'Sudah Sampai' };
+        }
+        return { key: 'transit', hex: '#facc15', cssClass: 'ct-status-yellow', label: 'Dalam Pengantaran' };
+    }
+
+    function createBlinkingDotHtml(cssClass, title = '') {
+        return `<div class="ct-blink-dot-wrap ${cssClass}" title="${escapeHtml(title)}"><span class="ct-blink-ring"></span><span class="ct-blink-core"></span></div>`;
+    }
+
     function getVehicleSvg(mode, size = 56) {
         if (mode === 'air') {
             return `
@@ -312,7 +327,8 @@
 
             pathPoints.forEach(p => allLatLngs.push(p));
 
-            const routeColor = route.is_delayed ? '#f43f5e' : meta.color;
+            const routeStatusTheme = getRouteStatusTheme(route);
+            const routeColor = routeStatusTheme.hex;
             const bubbleUid = `ct-bubble-${route.number.replace(/[^a-zA-Z0-9]/g, '')}-${idx}`;
 
             // Visible styled route track
@@ -367,70 +383,43 @@
                 window.CargoTraceNav3D.open(route);
             });
 
-            // Origin Marker
-            if (route.origin) {
-                const originMarker = L.circleMarker([route.origin.lat, route.origin.lng], {
-                    radius: options.compact ? 5 : 7,
-                    fillColor: '#3b82f6',
-                    color: '#ffffff',
-                    weight: 2,
-                    fillOpacity: 1,
-                }).addTo(map);
-
-                originMarker.on('click', (e) => {
+            const addBlinkingPoint = (lat, lng, statusCls, tooltipTitle) => {
+                const dotIcon = L.divIcon({
+                    className: 'ct-blink-leaflet-icon',
+                    html: createBlinkingDotHtml(statusCls, tooltipTitle),
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12],
+                });
+                const m = L.marker([lat, lng], { icon: dotIcon }).addTo(map);
+                m.on('click', (e) => {
                     L.DomEvent.stopPropagation(e);
                     openBubbleAt(e.latlng);
                 });
-                originMarker.on('dblclick', (e) => {
+                m.on('dblclick', (e) => {
                     L.DomEvent.stopPropagation(e);
                     window.CargoTraceNav3D.open(route);
                 });
+            };
+
+            // Origin Marker (Blinking)
+            if (route.origin) {
+                addBlinkingPoint(route.origin.lat, route.origin.lng, routeStatusTheme.cssClass, `Origin: ${route.origin.city}`);
             }
 
-            // Intermediate Waypoints
+            // Intermediate Waypoints (Blinking — red if exception point, otherwise route status color)
             if (!options.compact && route.waypoints && route.waypoints.length > 2) {
                 route.waypoints.slice(1, -1).forEach(wp => {
-                    const wpColor = wp.type === 'EXCEPTION' ? '#f43f5e' : '#38bdf8';
-                    const wpMarker = L.circleMarker([wp.lat, wp.lng], {
-                        radius: 5.5,
-                        fillColor: wpColor,
-                        color: '#060c1d',
-                        weight: 2,
-                        fillOpacity: 0.95,
-                    }).addTo(map);
-
-                    wpMarker.on('click', (e) => {
-                        L.DomEvent.stopPropagation(e);
-                        openBubbleAt(e.latlng);
-                    });
-                    wpMarker.on('dblclick', (e) => {
-                        L.DomEvent.stopPropagation(e);
-                        window.CargoTraceNav3D.open(route);
-                    });
+                    const wpClass = wp.type === 'EXCEPTION' ? 'ct-status-red' : routeStatusTheme.cssClass;
+                    addBlinkingPoint(wp.lat, wp.lng, wpClass, wp.label || 'Waypoint');
                 });
             }
 
-            // Destination Marker
+            // Destination Marker (Blinking)
             if (route.destination) {
-                const destMarker = L.circleMarker([route.destination.lat, route.destination.lng], {
-                    radius: options.compact ? 5.5 : 7.5,
-                    fillColor: '#10b981',
-                    color: '#ffffff',
-                    weight: 2,
-                    fillOpacity: 1,
-                }).addTo(map);
-
-                destMarker.on('click', (e) => {
-                    L.DomEvent.stopPropagation(e);
-                    openBubbleAt(e.latlng);
-                });
-                destMarker.on('dblclick', (e) => {
-                    L.DomEvent.stopPropagation(e);
-                    window.CargoTraceNav3D.open(route);
-                });
+                addBlinkingPoint(route.destination.lat, route.destination.lng, routeStatusTheme.cssClass, `Tujuan: ${route.destination.city}`);
             }
 
-            // Active Moving Vehicle Badge on the Route (midpoint / current position)
+            // Active Moving Vehicle Badge on the Route with pulsing aura ring
             const vehicleIndex = Math.floor(pathPoints.length * 0.58);
             const vPos = pathPoints[vehicleIndex] || pathPoints[0];
             const vNext = pathPoints[Math.min(vehicleIndex + 1, pathPoints.length - 1)];
@@ -438,9 +427,9 @@
 
             const vehicleIcon = L.divIcon({
                 className: 'ct-2d-vehicle-pin',
-                html: `<div style="width:32px;height:32px;border-radius:999px;background:#060c1d;border:2px solid ${routeColor};display:flex;align-items:center;justify-content:center;color:${routeColor};box-shadow:0 0 12px ${routeColor}66;transform:rotate(${route.transport_mode === 'air' ? vAngle : 0}deg);"><i class="${meta.iconClass}" style="font-size:13px;"></i></div>`,
-                iconSize: [32, 32],
-                iconAnchor: [16, 16],
+                html: `<div class="relative flex items-center justify-center" style="width:36px;height:36px;"><span class="ct-blink-ring ${routeStatusTheme.cssClass}" style="width:36px;height:36px;"></span><div style="position:relative;z-index:2;width:30px;height:30px;border-radius:999px;background:#060c1d;border:2px solid ${routeColor};display:flex;align-items:center;justify-content:center;color:${routeColor};box-shadow:0 0 14px ${routeColor};transform:rotate(${route.transport_mode === 'air' ? vAngle : 0}deg);"><i class="${meta.iconClass}" style="font-size:12px;"></i></div></div>`,
+                iconSize: [36, 36],
+                iconAnchor: [18, 18],
             });
 
             const vehicleMarker = L.marker(vPos, { icon: vehicleIcon }).addTo(map);
@@ -787,18 +776,20 @@
                 });
             }
 
-            // Add Origin & Destination Pin Markers
+            // Add Origin & Destination Blinking Pin Markers
+            const statusTheme = getRouteStatusTheme(this.currentRoute);
             (this.currentRoute.waypoints || []).forEach((wp, idx) => {
                 const isOrigin = idx === 0;
                 const isDest = idx === (this.currentRoute.waypoints.length - 1);
                 const pinEl = document.createElement('div');
-                const color = isOrigin ? '#3b82f6' : (isDest ? '#10b981' : (wp.type === 'EXCEPTION' ? '#f43f5e' : '#22d3ee'));
+                const wpCls = wp.type === 'EXCEPTION' ? 'ct-status-red' : statusTheme.cssClass;
+                const color = wp.type === 'EXCEPTION' ? '#f43f5e' : statusTheme.hex;
                 pinEl.innerHTML = `
                     <div style="display:flex;flex-direction:column;align-items:center;">
                         <div style="padding:2px 7px;border-radius:6px;background:rgba(6,12,29,0.92);border:1px solid ${color};color:#fff;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.5);">
                             ${isOrigin ? 'ORIGIN: ' : (isDest ? 'TUJUAN: ' : '')}${escapeHtml(wp.city || wp.label)}
                         </div>
-                        <div style="width:12px;height:12px;border-radius:999px;background:${color};border:2px solid #fff;margin-top:3px;box-shadow:0 0 10px ${color};"></div>
+                        ${createBlinkingDotHtml(wpCls, wp.city || wp.label)}
                     </div>
                 `;
                 new maplibregl.Marker({ element: pinEl, anchor: 'bottom' })
@@ -1017,6 +1008,8 @@
         renderRoutesOnLeaflet,
         getVehicleSvg,
         getModeMeta,
+        getRouteStatusTheme,
+        createBlinkingDotHtml,
         fetchLiveWeather,
     };
     window.CargoTraceNav3D = Nav3D;

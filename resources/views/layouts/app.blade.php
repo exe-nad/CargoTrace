@@ -151,6 +151,51 @@
             50% { opacity: 1; transform: scaleY(1.15); }
         }
         .ct-route-line { cursor: pointer; }
+
+        /* Blinking / Pulsing Status Dots for Maps & 3D Globe */
+        .ct-blink-dot-wrap {
+            position: relative;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .ct-blink-ring {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            animation: ctSonarRing 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        .ct-blink-core {
+            position: relative;
+            width: 11px;
+            height: 11px;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            z-index: 2;
+            animation: ctCoreBlink 1.1s ease-in-out infinite;
+        }
+        /* Merah: Kendala / Exception / Delay (faster urgent blink!) */
+        .ct-status-red .ct-blink-ring { background: rgba(244, 63, 94, 0.65); animation-duration: 0.9s; }
+        .ct-status-red .ct-blink-core { background: #f43f5e; box-shadow: 0 0 14px #f43f5e, 0 0 24px #ef4444; animation-duration: 0.65s; }
+        /* Kuning: Sedang Dalam Proses Pengantaran (In Transit / Picked Up / Booked) */
+        .ct-status-yellow .ct-blink-ring { background: rgba(250, 204, 21, 0.6); animation-duration: 1.3s; }
+        .ct-status-yellow .ct-blink-core { background: #facc15; box-shadow: 0 0 12px #facc15, 0 0 20px #eab308; animation-duration: 1.1s; }
+        /* Hijau / Biru: Sudah Sampai (Delivered) */
+        .ct-status-delivered .ct-blink-ring { background: rgba(16, 185, 129, 0.55); animation-duration: 1.6s; }
+        .ct-status-delivered .ct-blink-core { background: linear-gradient(135deg, #10b981, #06b6d4); box-shadow: 0 0 12px #10b981, 0 0 20px #06b6d4; animation-duration: 1.5s; }
+
+        @keyframes ctSonarRing {
+            0% { transform: scale(0.45); opacity: 0.95; }
+            75%, 100% { transform: scale(1.65); opacity: 0; }
+        }
+        @keyframes ctCoreBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.82); }
+        }
         /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;

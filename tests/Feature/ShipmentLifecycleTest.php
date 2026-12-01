@@ -195,6 +195,8 @@ class ShipmentLifecycleTest extends TestCase
         $globeResp->assertStatus(200);
         $globeResp->assertSee('globeCanvas');
         $globeResp->assertSee('Bendera Negara');
+        $globeResp->assertSee('globeOrbit360Btn');
+        $globeResp->assertSee('navBearingSlider');
         $globeResp->assertSee('SHP-SEA-103');
         $globeResp->assertSee('cargotrace-globe.js');
     }

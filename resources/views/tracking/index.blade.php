@@ -53,14 +53,14 @@
 
             <!-- Interactive Legend & Globe Room Launch Button -->
             <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-cyan-300">
-                    <i class="fa-solid fa-ship"></i> Laut
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-rose-500/40 text-rose-300">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Kendala
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-sky-300">
-                    <i class="fa-solid fa-plane-up"></i> Udara
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-cargogold-500/40 text-cargogold-300">
+                    <span class="w-2 h-2 rounded-full bg-cargogold-400 animate-pulse"></span> Pengantaran
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-steelblue/30 text-cargogold-400">
-                    <i class="fa-solid fa-truck-moving"></i> Darat
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-deepnavy/90 border border-emerald-500/40 text-emerald-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sampai
                 </span>
                 <a href="{{ route('maps.globe') }}"
                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cargogold-600 to-amber-500 hover:brightness-110 text-deepnavy font-black text-xs shadow-md transition">

@@ -60,9 +60,9 @@
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-300">
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Origin</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Waypoint</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Dest</span>
+                    <span class="inline-flex items-center gap-1 text-[11px]"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Kendala</span>
+                    <span class="inline-flex items-center gap-1 text-[11px]"><span class="w-2.5 h-2.5 rounded-full bg-cargogold-400 animate-pulse"></span> Proses</span>
+                    <span class="inline-flex items-center gap-1 text-[11px]"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span> Sampai</span>
                     <a href="{{ route('maps.globe', ['focus' => $shipment->shipment_number]) }}"
                         class="px-3 py-1.5 rounded-xl bg-oceanblue/60 hover:bg-oceanblue text-cyan-200 border border-steelblue/40 font-bold text-xs transition shadow flex items-center gap-1.5">
                         <i class="fa-solid fa-earth-asia text-cargogold-400"></i> Globe 3D

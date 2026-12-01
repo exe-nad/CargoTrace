@@ -100,6 +100,7 @@
         activePopup: null,
         baseLayerStyle: 'satellite',
         autoSpin: true,
+        orbit360: false,
         spinRaf: null,
         forceShowFlags: false,
         filterMode: 'all',
@@ -172,11 +173,14 @@
                 center: [40, 18], // Positioned nicely between Americas, Europe, Africa & Nusantara
                 zoom: 1.85,
                 pitch: 12,
-                maxPitch: 80,
+                bearing: 0,
+                maxPitch: 85,
+                dragRotate: true,
+                pitchWithRotate: true,
+                touchZoomRotate: true,
+                touchPitch: true,
                 antialias: true,
             });
-
-            this.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
             this.map.on('style.load', () => {
                 try {
@@ -185,20 +189,30 @@
                 this.renderRoutesOnGlobe();
                 this.renderCountryFlags();
                 this.updateFlagVisibilityByZoom();
+                this.syncNavigatorHud();
             });
 
-            // Stop auto-spin on user interaction
+            // Stop auto-spin on user interaction; keep orbit360 synced
             ['mousedown', 'touchstart', 'wheel', 'dragstart'].forEach(evt => {
                 this.map.on(evt, () => {
                     if (this.autoSpin) {
                         this.autoSpin = false;
                         this.updateSpinUI();
                     }
+                    if (evt === 'dragstart' && this.orbit360) {
+                        this.orbit360 = false;
+                        this.updateOrbitUI();
+                    }
                 });
             });
 
-            this.map.on('zoom', () => this.updateFlagVisibilityByZoom());
+            this.map.on('zoom', () => {
+                this.updateFlagVisibilityByZoom();
+                this.syncNavigatorHud();
+            });
             this.map.on('zoomend', () => this.updateFlagVisibilityByZoom());
+            this.map.on('rotate', () => this.syncNavigatorHud());
+            this.map.on('pitch', () => this.syncNavigatorHud());
 
             this.startAutoSpin();
 
@@ -324,7 +338,8 @@
                 if (coords.length < 2) return;
 
                 const meta = window.CargoTraceMaps.getModeMeta(route.transport_mode);
-                const lineColor = route.is_delayed ? '#f43f5e' : meta.color;
+                const statusTheme = window.CargoTraceMaps.getRouteStatusTheme(route);
+                const lineColor = statusTheme.hex;
                 const srcId = `gl-route-${i}`;
 
                 this.map.addSource(srcId, {
@@ -342,8 +357,8 @@
                     source: srcId,
                     paint: {
                         'line-color': lineColor,
-                        'line-width': 8,
-                        'line-opacity': 0.28,
+                        'line-width': 9,
+                        'line-opacity': 0.32,
                         'line-blur': 3,
                     },
                 });
@@ -354,7 +369,7 @@
                     source: srcId,
                     paint: {
                         'line-color': lineColor,
-                        'line-width': 3,
+                        'line-width': 3.2,
                         'line-dasharray': route.transport_mode === 'land' ? [1, 0] : [2, 1.5],
                     },
                 });
@@ -373,11 +388,11 @@
 
                 this.map.on('mouseenter', `${srcId}-hit`, () => {
                     this.map.getCanvas().style.cursor = 'pointer';
-                    this.map.setPaintProperty(`${srcId}-line`, 'line-width', 5);
+                    this.map.setPaintProperty(`${srcId}-line`, 'line-width', 5.5);
                 });
                 this.map.on('mouseleave', `${srcId}-hit`, () => {
                     this.map.getCanvas().style.cursor = '';
-                    this.map.setPaintProperty(`${srcId}-line`, 'line-width', 3);
+                    this.map.setPaintProperty(`${srcId}-line`, 'line-width', 3.2);
                 });
 
                 this.map.on('click', `${srcId}-hit`, (e) => {
@@ -391,20 +406,26 @@
                     this.openNav3D(route);
                 });
 
-                // Origin & Destination Endpoint Dots on Globe
+                // Blinking Origin, Waypoints & Destination Dots (Red=Kendala, Yellow=Transit, Green/Blue=Sampai)
                 if (route.origin) {
-                    this.addEndpointMarker(route, [route.origin.lng, route.origin.lat], '#3b82f6', `Origin: ${route.origin.city}`);
+                    this.addEndpointMarker(route, [route.origin.lng, route.origin.lat], statusTheme.cssClass, `Origin: ${route.origin.city}`);
+                }
+                if (route.waypoints && route.waypoints.length > 2) {
+                    route.waypoints.slice(1, -1).forEach(wp => {
+                        const wpCls = wp.type === 'EXCEPTION' ? 'ct-status-red' : statusTheme.cssClass;
+                        this.addEndpointMarker(route, [wp.lng, wp.lat], wpCls, wp.label || 'Waypoint');
+                    });
                 }
                 if (route.destination) {
-                    this.addEndpointMarker(route, [route.destination.lng, route.destination.lat], '#10b981', `Tujuan: ${route.destination.city}`);
+                    this.addEndpointMarker(route, [route.destination.lng, route.destination.lat], statusTheme.cssClass, `Tujuan: ${route.destination.city}`);
                 }
 
-                // Moving Vehicle Icon Pin in middle of route
+                // Moving Vehicle Icon Pin in middle of route with pulsing sonar ring
                 const midIdx = Math.floor(coords.length * 0.56);
                 const midPt = coords[midIdx];
                 const vEl = document.createElement('div');
                 vEl.className = 'cursor-pointer transition-transform hover:scale-125';
-                vEl.innerHTML = `<div style="width:30px;height:30px;border-radius:999px;background:#060c1d;border:2px solid ${lineColor};display:flex;align-items:center;justify-content:center;color:${lineColor};box-shadow:0 0 14px ${lineColor};"><i class="${meta.iconClass}" style="font-size:12px;"></i></div>`;
+                vEl.innerHTML = `<div class="relative flex items-center justify-center" style="width:36px;height:36px;"><span class="ct-blink-ring ${statusTheme.cssClass}" style="width:36px;height:36px;"></span><div style="position:relative;z-index:2;width:30px;height:30px;border-radius:999px;background:#060c1d;border:2px solid ${lineColor};display:flex;align-items:center;justify-content:center;color:${lineColor};box-shadow:0 0 14px ${lineColor};"><i class="${meta.iconClass}" style="font-size:12px;"></i></div></div>`;
 
                 vEl.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -425,11 +446,9 @@
             });
         },
 
-        addEndpointMarker(route, lngLat, color, tooltipTitle) {
+        addEndpointMarker(route, lngLat, statusCssClass, tooltipTitle) {
             const el = document.createElement('div');
-            el.className = 'cursor-pointer';
-            el.title = tooltipTitle;
-            el.innerHTML = `<div style="width:12px;height:12px;border-radius:999px;background:${color};border:2px solid #ffffff;box-shadow:0 0 10px ${color};"></div>`;
+            el.innerHTML = window.CargoTraceMaps.createBlinkingDotHtml(statusCssClass, tooltipTitle);
 
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -591,6 +610,10 @@
 
         toggleSpin() {
             this.autoSpin = !this.autoSpin;
+            if (this.autoSpin) {
+                this.orbit360 = false;
+                this.updateOrbitUI();
+            }
             this.updateSpinUI();
         },
 
@@ -598,16 +621,116 @@
             const btn = document.getElementById('globeSpinBtn');
             if (!btn) return;
             btn.className = this.autoSpin
-                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-oceanblue/80 border border-cyan-400/50 text-white transition flex items-center gap-1.5 cursor-pointer'
-                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-deepnavy/90 border border-steelblue/40 text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer';
+                ? 'px-3 py-2 rounded-xl text-xs font-bold bg-oceanblue/80 border border-cyan-400/50 text-white shadow-xl backdrop-blur-md transition flex items-center gap-1.5 cursor-pointer'
+                : 'px-3 py-2 rounded-xl text-xs font-bold bg-deepnavy/90 border border-steelblue/40 text-slate-300 hover:text-white shadow-xl backdrop-blur-md transition flex items-center gap-1.5 cursor-pointer';
+        },
+
+        toggleOrbit360() {
+            this.orbit360 = !this.orbit360;
+            if (this.orbit360) {
+                this.autoSpin = false;
+                this.updateSpinUI();
+                if (this.map && this.map.getPitch() < 35) {
+                    this.map.easeTo({ pitch: 55, duration: 700 });
+                }
+            }
+            this.updateOrbitUI();
+        },
+
+        updateOrbitUI() {
+            const btn = document.getElementById('globeOrbit360Btn');
+            if (!btn) return;
+            btn.className = this.orbit360
+                ? 'w-full py-1.5 px-2.5 rounded-lg text-[11px] font-black bg-gradient-to-r from-cargogold-500 to-amber-500 text-deepnavy shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer'
+                : 'w-full py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-oceanblue/40 hover:bg-oceanblue/70 text-cyan-300 border border-steelblue/40 transition flex items-center justify-center gap-1.5 cursor-pointer';
+            btn.innerHTML = this.orbit360
+                ? '<i class="fa-solid fa-rotate fa-spin"></i> Berhenti Orbit 360&deg;'
+                : '<i class="fa-solid fa-rotate"></i> Putar 360&deg; Titik Ini';
+        },
+
+        rotateBy(deltaDeg) {
+            if (!this.map) return;
+            this.autoSpin = false;
+            this.orbit360 = false;
+            this.updateSpinUI();
+            this.updateOrbitUI();
+            const current = this.map.getBearing();
+            const nextPitch = this.map.getPitch() < 25 ? 45 : this.map.getPitch();
+            this.map.easeTo({
+                bearing: current + deltaDeg,
+                pitch: nextPitch,
+                duration: 450,
+            });
+        },
+
+        setBearing(deg) {
+            if (!this.map) return;
+            this.autoSpin = false;
+            this.orbit360 = false;
+            this.updateSpinUI();
+            this.updateOrbitUI();
+            this.map.setBearing(Number(deg));
+            this.syncNavigatorHud();
+        },
+
+        setPitch(deg) {
+            if (!this.map) return;
+            this.map.setPitch(Number(deg));
+            this.syncNavigatorHud();
+        },
+
+        toggleTilt3D() {
+            if (!this.map) return;
+            const currentPitch = this.map.getPitch();
+            const targetPitch = currentPitch > 35 ? 12 : 58;
+            this.map.easeTo({ pitch: targetPitch, duration: 500 });
+        },
+
+        zoomIn() {
+            if (!this.map) return;
+            this.map.zoomIn({ duration: 350 });
+        },
+
+        zoomOut() {
+            if (!this.map) return;
+            this.map.zoomOut({ duration: 350 });
+        },
+
+        resetNorth() {
+            if (!this.map) return;
+            this.orbit360 = false;
+            this.updateOrbitUI();
+            this.map.easeTo({ bearing: 0, pitch: 15, duration: 600 });
+        },
+
+        syncNavigatorHud() {
+            if (!this.map) return;
+            let rawBearing = Math.round(this.map.getBearing());
+            const normBearing = ((rawBearing % 360) + 360) % 360;
+            const pitch = Math.round(this.map.getPitch());
+
+            const compassNeedle = document.getElementById('navCompassNeedle');
+            const bearingLabel = document.getElementById('navBearingLabel');
+            const bearingSlider = document.getElementById('navBearingSlider');
+            const pitchLabel = document.getElementById('navPitchVal');
+
+            if (compassNeedle) compassNeedle.style.transform = `rotate(${-rawBearing}deg)`;
+            if (bearingLabel) bearingLabel.textContent = `${normBearing}°`;
+            if (bearingSlider) bearingSlider.value = normBearing;
+            if (pitchLabel) pitchLabel.textContent = `${pitch}°`;
         },
 
         startAutoSpin() {
             const spinStep = () => {
-                if (this.map && this.autoSpin && this.map.getZoom() < 3.5) {
-                    const center = this.map.getCenter();
-                    center.lng += 0.08;
-                    this.map.setCenter(center);
+                if (this.map) {
+                    if (this.orbit360) {
+                        const nextBearing = (this.map.getBearing() + 0.45);
+                        this.map.setBearing(nextBearing);
+                    } else if (this.autoSpin && this.map.getZoom() < 3.5) {
+                        const center = this.map.getCenter();
+                        center.lng += 0.08;
+                        this.map.setCenter(center);
+                    }
                 }
                 this.spinRaf = requestAnimationFrame(spinStep);
             };
