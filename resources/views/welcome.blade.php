@@ -311,50 +311,52 @@
         </div>
 
         <!-- ========================================================================= -->
-        <!-- DYNAMIC FLOATING ANIMATED LOGISTICS ICONS (CARGO, GLOBE, RADAR, VESSEL)  -->
+        <!-- SCOPED HERO SECTION (FLOATING WIDGETS BOUNDED CLEANLY ABOVE STAT CARDS)   -->
         <!-- ========================================================================= -->
-        <div class="absolute inset-0 z-10 pointer-events-none overflow-hidden">
-            <!-- Floating Cargo Vessel Icon (Upper Left) -->
-            <div class="absolute top-28 left-[6%] hidden md:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-slow text-cargogold-400 shadow-xl shadow-deepnavy/60">
-                <div class="w-10 h-10 rounded-xl bg-cargogold-500/20 border border-cargogold-500/40 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-ship"></i>
+        <section class="relative w-full overflow-hidden">
+            <!-- Dynamic Floating Animated Logistics Widgets (2 Upper, 2 Lower) -->
+            <div class="absolute inset-0 z-10 pointer-events-none">
+                <!-- Floating Cargo Vessel Icon (Upper Left) -->
+                <div class="absolute top-6 left-[3%] xl:left-[5%] hidden lg:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-slow text-cargogold-400 shadow-xl shadow-deepnavy/60">
+                    <div class="w-10 h-10 rounded-xl bg-cargogold-500/20 border border-cargogold-500/40 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-ship"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-slate-300 block">Active Carrier</span>
+                        <span class="text-xs font-mono font-bold text-white">MV Global Pioneer</span>
+                    </div>
                 </div>
-                <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-300 block">Active Carrier</span>
-                    <span class="text-xs font-mono font-bold text-white">MV Global Pioneer</span>
+
+                <!-- Floating Rotating Globe (Upper Right) -->
+                <div class="absolute top-6 right-[3%] xl:right-[5%] hidden lg:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-reverse text-cyan-400 shadow-xl shadow-deepnavy/60">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-earth-americas animate-spin-slow"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-slate-300 block">Pacific Telemetry</span>
+                        <span class="text-xs font-mono font-bold text-emerald-400 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live AIS Stream
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Floating Radar Pulse Node (Lower Left - Safely Above Metric Grid) -->
+                <div class="absolute bottom-14 left-[3%] xl:left-[5%] hidden lg:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-panel animate-float-slow text-[11px] font-mono text-cyan-300 shadow-xl shadow-deepnavy/60">
+                    <i class="fa-solid fa-satellite-dish text-cargogold-400 text-sm"></i>
+                    <span>Open-Meteo Radar &bull; Dynamic SLA</span>
+                </div>
+
+                <!-- Floating Container Dispatch (Lower Right - Safely Above Metric Grid) -->
+                <div class="absolute bottom-14 right-[3%] xl:right-[5%] hidden lg:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-panel animate-float-reverse text-[11px] font-mono text-amber-300 shadow-xl shadow-deepnavy/60">
+                    <i class="fa-solid fa-box-open text-amber-400 text-sm"></i>
+                    <span>ISO Intermodal &bull; 40ft High-Cube</span>
                 </div>
             </div>
 
-            <!-- Floating Rotating Globe (Upper Right) -->
-            <div class="absolute top-28 right-[6%] hidden md:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-reverse text-cyan-400 shadow-xl shadow-deepnavy/60">
-                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-earth-americas animate-spin-slow"></i>
-                </div>
-                <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-300 block">Pacific Telemetry</span>
-                    <span class="text-xs font-mono font-bold text-emerald-400 flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live AIS Stream
-                    </span>
-                </div>
-            </div>
-
-            <!-- Floating Radar Pulse Node (Middle Left) -->
-            <div class="absolute top-1/2 left-[4%] hidden lg:flex items-center gap-2.5 px-3 py-2 rounded-xl glass-panel animate-float-slow text-[11px] font-mono text-cyan-300">
-                <i class="fa-solid fa-satellite-dish text-cargogold-400 text-sm"></i>
-                <span>Open-Meteo Radar &bull; Dynamic SLA</span>
-            </div>
-
-            <!-- Floating Container Dispatch (Middle Right) -->
-            <div class="absolute top-1/2 right-[4%] hidden lg:flex items-center gap-2.5 px-3 py-2 rounded-xl glass-panel animate-float-reverse text-[11px] font-mono text-amber-300">
-                <i class="fa-solid fa-box-open text-amber-400 text-sm"></i>
-                <span>ISO Intermodal &bull; 40ft High-Cube</span>
-            </div>
-        </div>
-
-        <!-- ========================================================================= -->
-        <!-- HERO CONTENT SECTION (CLEAN VERTICAL FLOW - NO OVERLAPPING ELEMENTS!)     -->
-        <!-- ========================================================================= -->
-        <div class="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 flex flex-col items-center text-center">
+            <!-- ========================================================================= -->
+            <!-- HERO CONTENT SECTION (CLEAN VERTICAL FLOW - NO OVERLAPPING ELEMENTS!)     -->
+            <!-- ========================================================================= -->
+            <div class="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 flex flex-col items-center text-center">
 
             <!-- Responsive Unified Telemetry HUD Ticker (Replaces old overlapping pills!) -->
             <div class="mb-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs">
@@ -458,7 +460,8 @@
                 </button>
             </div>
 
-        </div>
+            </div>
+        </section>
 
         <!-- Metric Counter Grid (Cool and Bold Theme) -->
         <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
