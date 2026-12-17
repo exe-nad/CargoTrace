@@ -95,19 +95,19 @@
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-deepnavy/90 border-b border-steelblue/30 uppercase tracking-wider text-steelblue font-bold">
-                        <th class="py-3.5 px-6">Shipment</th>
-                        <th class="py-3.5 px-6">Exception Type</th>
-                        <th class="py-3.5 px-6">Severity</th>
-                        <th class="py-3.5 px-6">Status</th>
-                        <th class="py-3.5 px-6">Detected At</th>
-                        <th class="py-3.5 px-6">Description</th>
-                        <th class="py-3.5 px-6 text-right">Actions</th>
+                        <th class="py-3 px-3">Shipment</th>
+                        <th class="py-3 px-3">Exception Type</th>
+                        <th class="py-3 px-3">Severity</th>
+                        <th class="py-3 px-3">Status</th>
+                        <th class="py-3 px-3">Detected At</th>
+                        <th class="py-3 px-3">Description</th>
+                        <th class="py-3 px-3 text-right whitespace-nowrap">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-navyink/80 text-slate-200">
                     @forelse($exceptions as $ex)
                         <tr class="hover:bg-oceanblue/20 transition">
-                            <td class="py-4 px-6 font-semibold">
+                            <td class="py-3.5 px-3 font-semibold whitespace-nowrap">
                                 <a href="{{ route('shipments.show', $ex->shipment_id) }}" class="text-cargogold-400 font-mono hover:underline">
                                     {{ $ex->shipment?->shipment_number }}
                                 </a>
@@ -118,34 +118,34 @@
                                     <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ON SCHEDULE</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-6 font-bold text-slate-100">
+                            <td class="py-3.5 px-3 font-bold text-slate-100 whitespace-nowrap">
                                 {{ str_replace('_', ' ', $ex->exception_type) }}
                             </td>
-                            <td class="py-4 px-6">
+                            <td class="py-3.5 px-3 whitespace-nowrap">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase
                                     {{ $ex->severity === 'CRITICAL' ? 'bg-red-600 text-white' : ($ex->severity === 'HIGH' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : ($ex->severity === 'MEDIUM' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-deepnavy text-slate-300 border border-steelblue/30')) }}">
                                     {{ $ex->severity }}
                                 </span>
                             </td>
-                            <td class="py-4 px-6">
+                            <td class="py-3.5 px-3 whitespace-nowrap">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase
                                     {{ $ex->status === 'OPEN' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : ($ex->status === 'INVESTIGATING' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40') }}">
                                     {{ $ex->status }}
                                 </span>
                             </td>
-                            <td class="py-4 px-6 font-mono text-slate-300">
+                            <td class="py-3.5 px-3 font-mono text-slate-300 whitespace-nowrap">
                                 {{ $ex->detected_at?->format('Y-m-d H:i') }}
                                 <span class="block text-[10px] text-slate-400">{{ $ex->detected_at?->diffForHumans() }}</span>
                             </td>
-                            <td class="py-4 px-6 text-slate-300 max-w-xs truncate" title="{{ $ex->description }}">
+                            <td class="py-3.5 px-3 text-slate-300 max-w-[160px] truncate" title="{{ $ex->description }}">
                                 {{ $ex->description }}
                                 @if($ex->resolution_notes)
                                     <span class="block text-[11px] text-emerald-400 font-medium mt-0.5">Note: {{ $ex->resolution_notes }}</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-6 text-right">
+                            <td class="py-3.5 px-3 text-right whitespace-nowrap">
                                 @if(auth()->user() && auth()->user()->canManageShipments() && $ex->isOpen())
-                                    <div class="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
                                         <button type="button" onclick="openResolveModal({{ $ex->id }}, 'RESOLVED')"
                                             class="px-3 py-1.5 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition shadow-sm cursor-pointer flex items-center gap-1">
                                             <i class="fa-solid fa-check"></i> Selesaikan

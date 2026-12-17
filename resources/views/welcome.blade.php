@@ -326,7 +326,7 @@
             <!-- Dynamic Floating Animated Logistics Widgets (2 Upper, 2 Lower) -->
             <div class="absolute inset-0 z-10 pointer-events-none">
                 <!-- Floating Cargo Vessel Icon (Upper Left) -->
-                <div class="absolute top-6 left-[3%] xl:left-[5%] hidden lg:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-slow text-cargogold-400 shadow-xl shadow-deepnavy/60">
+                <div class="absolute top-6 left-[3%] xl:left-[4%] hidden xl:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-slow text-cargogold-400 shadow-xl shadow-deepnavy/60">
                     <div class="w-10 h-10 rounded-xl bg-cargogold-500/20 border border-cargogold-500/40 flex items-center justify-center text-lg">
                         <i class="fa-solid fa-ship"></i>
                     </div>
@@ -337,7 +337,7 @@
                 </div>
 
                 <!-- Floating Rotating Globe (Upper Right) -->
-                <div class="absolute top-6 right-[3%] xl:right-[5%] hidden lg:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-reverse text-cyan-400 shadow-xl shadow-deepnavy/60">
+                <div class="absolute top-6 right-[3%] xl:right-[4%] hidden xl:flex items-center gap-3 p-3 rounded-2xl glass-panel animate-float-reverse text-cyan-400 shadow-xl shadow-deepnavy/60">
                     <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-lg">
                         <i class="fa-solid fa-earth-americas animate-spin-slow"></i>
                     </div>
@@ -350,13 +350,13 @@
                 </div>
 
                 <!-- Floating Radar Pulse Node (Lower Left - Safely Above Metric Grid) -->
-                <div class="absolute bottom-14 left-[3%] xl:left-[5%] hidden lg:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-panel animate-float-slow text-[11px] font-mono text-cyan-300 shadow-xl shadow-deepnavy/60">
+                <div class="absolute bottom-14 left-[3%] xl:left-[4%] hidden xl:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-panel animate-float-slow text-[11px] font-mono text-cyan-300 shadow-xl shadow-deepnavy/60">
                     <i class="fa-solid fa-satellite-dish text-cargogold-400 text-sm"></i>
                     <span>Open-Meteo Radar &bull; Dynamic SLA</span>
                 </div>
 
                 <!-- Floating Container Dispatch (Lower Right - Safely Above Metric Grid) -->
-                <div class="absolute bottom-14 right-[3%] xl:right-[5%] hidden lg:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-panel animate-float-reverse text-[11px] font-mono text-amber-300 shadow-xl shadow-deepnavy/60">
+                <div class="absolute bottom-14 right-[3%] xl:right-[4%] hidden xl:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl glass-panel animate-float-reverse text-[11px] font-mono text-amber-300 shadow-xl shadow-deepnavy/60">
                     <i class="fa-solid fa-box-open text-amber-400 text-sm"></i>
                     <span>ISO Intermodal &bull; 40ft High-Cube</span>
                 </div>

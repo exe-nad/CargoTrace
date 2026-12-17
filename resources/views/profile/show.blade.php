@@ -17,7 +17,7 @@
             <div class="flex items-center gap-5">
                 <!-- Avatar Circle -->
                 <div class="relative flex-shrink-0">
-                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-deepnavy via-navyink to-slate-900 border-2 border-cargogold-500/60 flex items-center justify-center text-cargogold-400 font-mono font-black text-2xl sm:text-3xl shadow-xl shadow-cargogold-600/20">
+                    <div class="ct-logo-badge w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-deepnavy via-navyink to-slate-900 border-2 border-cargogold-500/60 flex items-center justify-center text-cargogold-400 font-mono font-black text-2xl sm:text-3xl shadow-xl shadow-cargogold-600/20">
                         {{ strtoupper(substr($user->name, 0, 2)) }}
                     </div>
                     <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-deepnavy flex items-center justify-center text-white text-[10px]" title="Akun Aktif & Terverifikasi">

@@ -285,7 +285,7 @@
                     $pendingEx = $exBadgeQuery->count();
                 @endphp
                 @if($pendingEx > 0)
-                    <span class="ml-auto px-2 py-0.5 text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full">{{ $pendingEx }}</span>
+                    <span class="ct-ex-badge ml-auto px-2 py-0.5 text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full">{{ $pendingEx }}</span>
                 @endif
             </a>
 

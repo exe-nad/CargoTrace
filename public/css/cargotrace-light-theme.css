@@ -1,16 +1,18 @@
 /* ==========================================================================
    CargoTrace — Bright Ocean Blue Light Mode ("Biru-Biru Terang")
+   Dirancang agar lebih terang & bersih dibanding Dark Mode, dengan kontras
+   tinggi antara teks, ikon, dan latar di seluruh halaman.
    Aktif otomatis saat <html class="light">, tanpa mengganggu Dark Mode.
    ========================================================================== */
 
 /* 1. Canvas Utama & Latar Belakang Halaman */
 html.light body {
-    background: linear-gradient(155deg, #f0f7ff 0%, #dbeafe 52%, #e0f2fe 100%) !important;
+    background: linear-gradient(155deg, #f3f9ff 0%, #e0efff 52%, #e6f4ff 100%) !important;
     color: #0c2d52 !important;
 }
 
 html.light .bg-slate-50 {
-    background: linear-gradient(155deg, #f0f7ff 0%, #e0f0ff 60%, #e6f4fe 100%) !important;
+    background: linear-gradient(155deg, #f3f9ff 0%, #e4f1ff 60%, #eaf6ff 100%) !important;
 }
 
 /* 2. Sidebar Navigasi (Portal App Layout) — Biru Langit Terang & Bersih */
@@ -50,6 +52,19 @@ html.light aside nav a.sidebar-active i.text-cargogold-400 {
     color: #fde047 !important;
 }
 
+/* Badge jumlah Exceptions di sidebar tetap tajam & terbaca meski tab Exceptions aktif */
+html.light aside nav a .ct-ex-badge {
+    background-color: #ffe4e6 !important;
+    color: #be123c !important;
+    border-color: #fda4af !important;
+}
+
+html.light aside nav a.sidebar-active .ct-ex-badge {
+    background-color: #e11d48 !important;
+    color: #ffffff !important;
+    border-color: #fecdd3 !important;
+}
+
 html.light aside nav a:not(.sidebar-active) i {
     color: #0284c7 !important;
 }
@@ -78,16 +93,16 @@ html.light aside button:hover {
 
 /* 3. Header Bar (Welcome Page & App Layout) */
 html.light header {
-    background: rgba(239, 246, 255, 0.92) !important;
+    background: rgba(240, 248, 255, 0.94) !important;
     border-bottom: 1px solid #93c5fd !important;
     color: #0c2d52 !important;
     box-shadow: 0 4px 20px -6px rgba(37, 99, 235, 0.14);
 }
 
-/* Jaga Badge Logo SVG Gold tetap kontras biru cerah */
+/* Logo SVG Gold tetap kontras di bingkai biru laut */
 html.light .ct-logo-badge {
     background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%) !important;
-    border-color: rgba(212, 175, 55, 0.75) !important;
+    border-color: rgba(212, 175, 55, 0.8) !important;
     color: #fde047 !important;
 }
 
@@ -95,18 +110,18 @@ html.light .ct-logo-badge {
 html.light .glass-panel,
 html.light .glass-panel-gold,
 html.light [class*="bg-navyink"] {
-    background: rgba(255, 255, 255, 0.93) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
     border-color: rgba(59, 130, 246, 0.28) !important;
-    box-shadow: 0 12px 28px -10px rgba(14, 116, 144, 0.14) !important;
+    box-shadow: 0 12px 28px -10px rgba(14, 116, 144, 0.13) !important;
     color: #0c2d52 !important;
 }
 
 html.light .glass-panel-gold {
-    border-color: rgba(217, 119, 6, 0.42) !important;
+    border-color: rgba(217, 119, 6, 0.45) !important;
     box-shadow: 0 12px 28px -10px rgba(2, 132, 199, 0.16), 0 0 18px rgba(234, 179, 8, 0.12) !important;
 }
 
-/* Kartu dengan gradient from-navyink (Stat cards, Hero Tracking, Hero Profile) */
+/* Kartu dengan gradient from-navyink (Stat cards, Tracking Hero, Profile Hero) */
 html.light [class*="from-navyink"] {
     --tw-gradient-from: #ffffff !important;
     --tw-gradient-via: #f0f7ff !important;
@@ -123,7 +138,7 @@ html.light [class*="from-cyan-900"] {
     --tw-gradient-via: #0369a1 !important;
     --tw-gradient-to: #0ea5e9 !important;
     --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important;
-    border-color: rgba(56, 189, 248, 0.5) !important;
+    border-color: rgba(56, 189, 248, 0.55) !important;
     color: #ffffff !important;
 }
 
@@ -135,9 +150,13 @@ html.light [class*="from-cyan-900"] .text-cyan-400 {
     color: #ffffff !important;
 }
 
+html.light [class*="from-cyan-900"] .text-amber-400 {
+    color: #fde047 !important;
+}
+
 html.light [class*="from-cyan-900"] .border-slate-800,
 html.light [class*="from-cyan-900"] .border-slate-800\/80 {
-    border-color: rgba(255, 255, 255, 0.25) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
 }
 
 /* Panel Peringatan Kendala SOP (Exception Playbook) */
@@ -151,7 +170,7 @@ html.light [class*="from-rose-900"] {
 }
 
 html.light [class*="from-rose-900"] .bg-slate-950\/60 {
-    background: rgba(255, 255, 255, 0.92) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
     border-color: rgba(244, 63, 94, 0.28) !important;
     color: #1e293b !important;
 }
@@ -167,8 +186,16 @@ html.light [class*="bg-deepnavy"] {
     color: #0c2d52 !important;
 }
 
+/* Kecualikan overlay gelap modal & globe */
+html.light #carrierModal,
+html.light #resolveModal,
+html.light #reportExceptionModal,
+html.light #shipReportExModal {
+    background-color: rgba(15, 23, 42, 0.55) !important;
+}
+
 html.light main > section#features {
-    background: linear-gradient(180deg, #e0f2fe 0%, #eff6ff 100%) !important;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f7ff 100%) !important;
     border-top-color: #93c5fd !important;
 }
 
@@ -210,13 +237,21 @@ html.light tbody tr:hover {
     background-color: rgba(219, 234, 254, 0.65) !important;
 }
 
-/* 7. Welcome Page Hero Veil (Biru Langit Cerah Agar Teks Gelap Jelas) */
+/* 7. Welcome Page Hero Veil & Auth Background (BIRU LANGIT TERANG - TEKS GELAP KONTRAS TINGGI!) */
+html.light main > div:first-child.bg-gradient-to-b,
 html.light .hero-veil-1 {
-    background: linear-gradient(180deg, rgba(219, 234, 254, 0.88) 0%, rgba(239, 246, 255, 0.84) 60%, #e6f2ff 100%) !important;
+    background: linear-gradient(180deg, rgba(240, 249, 255, 0.88) 0%, rgba(224, 242, 254, 0.86) 55%, #e6f2ff 100%) !important;
+    --tw-gradient-stops: none !important;
 }
 
 html.light .hero-veil-2 {
-    background: radial-gradient(ellipse at center, rgba(191, 219, 254, 0.48) 0%, rgba(239, 246, 255, 0.78) 100%) !important;
+    background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.55) 0%, rgba(224, 242, 254, 0.78) 70%, #e0f2fe 100%) !important;
+    --tw-gradient-stops: none !important;
+}
+
+html.light .auth-ambient {
+    background: radial-gradient(ellipse at top, rgba(147, 197, 253, 0.62) 0%, #dbeafe 55%, #eff6ff 100%) !important;
+    --tw-gradient-stops: none !important;
 }
 
 html.light .text-gold-3d,
@@ -224,19 +259,14 @@ html.light .text-gold-gradient {
     background: linear-gradient(135deg, #b45309 0%, #d97706 45%, #78350f 100%) !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
-    filter: drop-shadow(0 2px 8px rgba(180, 83, 9, 0.25)) !important;
+    filter: drop-shadow(0 2px 6px rgba(180, 83, 9, 0.2)) !important;
 }
 
 html.light .text-cyan-glow {
     background: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #1d4ed8 100%) !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
-    filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.2)) !important;
-}
-
-/* Auth Background Ambient (Login & Register) */
-html.light .auth-ambient {
-    background: radial-gradient(ellipse at top, rgba(147, 197, 253, 0.65), #dbeafe 55%, #eff6ff 100%) !important;
+    filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.16)) !important;
 }
 
 /* 8. Kontras Teks & Ikon Agar Tidak Pernah Menyatu Dengan Latar Terang */
@@ -288,79 +318,101 @@ html.light .text-purple-400 {
     color: #6d28d9 !important;
 }
 
-/* Kotak Ikon Berwarna di Light Mode */
-html.light .bg-oceanblue\/50,
-html.light .bg-oceanblue\/40,
-html.light .bg-oceanblue\/30,
-html.light .bg-oceanblue\/20 {
+/* Kotak Ikon & Pill Transparan di Light Mode */
+html.light [class*="bg-oceanblue/"] {
     background-color: #dbeafe !important;
     border-color: #93c5fd !important;
+    color: #0369a1 !important;
 }
 
-html.light .bg-steelblue\/30 {
+html.light [class*="bg-oceanblue/"] .text-white,
+html.light [class*="bg-oceanblue/"] .text-cyan-200,
+html.light [class*="bg-oceanblue/"] .text-cyan-300 {
+    color: #0369a1 !important;
+}
+
+html.light [class*="bg-oceanblue/"] .text-cargogold-400 {
+    color: #b45309 !important;
+}
+
+html.light .bg-steelblue\/30,
+html.light [class*="bg-cyan-500/"] {
     background-color: #e0f2fe !important;
     border-color: #7dd3fc !important;
 }
 
-html.light .bg-emerald-950\/60 {
+html.light .bg-emerald-950\/60,
+html.light [class*="bg-emerald-500/"] {
     background-color: #d1fae5 !important;
     border-color: #6ee7b7 !important;
 }
 
 html.light .bg-amber-950\/60,
-html.light .bg-cargogold-600\/20,
-html.light .bg-cargogold-500\/20 {
+html.light [class*="bg-cargogold-600/"],
+html.light [class*="bg-cargogold-500/"],
+html.light [class*="bg-amber-500/"] {
     background-color: #fef3c7 !important;
     border-color: #fcd34d !important;
 }
 
 html.light .bg-rose-950\/60,
-html.light .bg-rose-500\/20 {
+html.light [class*="bg-rose-500/"] {
     background-color: #ffe4e6 !important;
     border-color: #fda4af !important;
 }
 
-html.light .bg-purple-950\/60 {
+html.light .bg-purple-950\/60,
+html.light [class*="bg-purple-500/"] {
     background-color: #ede9fe !important;
     border-color: #c4b5fd !important;
 }
 
-/* 9. Pertahankan Teks Putih di Tombol & Badge Berwarna Solid */
-html.light .bg-oceanblue,
-html.light [class*="from-oceanblue"] {
+/* 9. Pertahankan Teks Putih di Tombol & Badge Solid (Hanya class solid, bukan /opacity atau veil) */
+html.light .bg-oceanblue:not([class*="bg-oceanblue/"]),
+html.light [class*="from-oceanblue"]:not(.hero-veil-2):not(.auth-ambient) {
     background: linear-gradient(90deg, #0284c7 0%, #2563eb 100%) !important;
     color: #ffffff !important;
     border-color: #0284c7 !important;
 }
 
-html.light .bg-oceanblue:hover,
-html.light [class*="from-oceanblue"]:hover {
-    filter: brightness(1.06);
-}
-
-html.light .bg-oceanblue .text-white,
-html.light .bg-oceanblue .text-cyan-200,
-html.light [class*="from-oceanblue"] .text-white,
+html.light .bg-oceanblue:not([class*="bg-oceanblue/"]) .text-white,
+html.light .bg-oceanblue:not([class*="bg-oceanblue/"]).text-white,
+html.light .bg-oceanblue:not([class*="bg-oceanblue/"]) .text-cyan-200,
+html.light [class*="from-oceanblue"]:not(.hero-veil-2):not(.auth-ambient) .text-white,
 html.light .bg-rose-600,
+html.light .bg-rose-600.text-white,
 html.light .bg-rose-600 .text-white,
 html.light .bg-rose-500,
+html.light .bg-rose-500.text-white,
 html.light .bg-rose-500 .text-white,
+html.light .bg-red-600,
+html.light .bg-red-600.text-white,
+html.light .bg-red-600 .text-white,
 html.light .bg-emerald-600,
+html.light .bg-emerald-600.text-white,
 html.light .bg-emerald-600 .text-white,
 html.light .bg-cyan-700,
+html.light .bg-cyan-700.text-white,
 html.light .bg-cyan-700 .text-white,
 html.light .bg-blue-600,
+html.light .bg-blue-600.text-white,
 html.light .bg-blue-600 .text-white,
 html.light .bg-slate-700,
+html.light .bg-slate-700.text-white,
 html.light .bg-slate-700 .text-white,
 html.light .bg-slate-600,
-html.light .bg-slate-600 .text-white,
-html.light .hover\:bg-rose-600:hover {
+html.light .bg-slate-600.text-white,
+html.light .bg-slate-600 .text-white {
     color: #ffffff !important;
 }
 
-html.light .bg-oceanblue .text-cargogold-400,
-html.light [class*="from-oceanblue"] .text-cargogold-400 {
+/* Pastikan Avatar NA / logo badge selalu memakai teks kuning emas terang */
+html.light .ct-logo-badge {
+    color: #fde047 !important;
+}
+
+html.light .bg-oceanblue:not([class*="bg-oceanblue/"]) .text-cargogold-400,
+html.light [class*="from-oceanblue"]:not(.hero-veil-2):not(.auth-ambient) .text-cargogold-400 {
     color: #fde047 !important;
 }
 
@@ -388,6 +440,15 @@ html.light #notificationDropdown {
 html.light #langMenu button:hover,
 html.light #appLangMenu button:hover {
     background-color: #eff6ff !important;
+}
+
+/* Hover tombol di kartu terang */
+html.light .hover\:bg-oceanblue:hover {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+html.light .hover\:bg-oceanblue:hover * {
+    color: #ffffff !important;
 }
 
 /* 10. Kecualikan Ruang Peta Globe 3D & Modal Navigasi 3D (Tetap Tema Atmosfer Luar Angkasa) */
@@ -431,13 +492,4 @@ html.light .globe-space-room .text-cyan-300,
 html.light .globe-space-room .text-cyan-400,
 html.light #nav3dModal .text-cyan-300 {
     color: #67e8f9 !important;
-}
-
-/* Hover text-white inside normal buttons on light cards */
-html.light .hover\:bg-oceanblue:hover {
-    background-color: #0284c7 !important;
-    color: #ffffff !important;
-}
-html.light .hover\:bg-oceanblue:hover * {
-    color: #ffffff !important;
 }

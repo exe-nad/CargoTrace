@@ -215,29 +215,29 @@
                             <td class="py-4 px-6 text-slate-400 text-xs font-mono">
                                 {{ $shipment->estimated_arrival?->format('Y-m-d') }}
                             </td>
-                            <td class="py-4 px-6 text-right">
+                            <td class="py-4 px-6 text-right whitespace-nowrap">
                                 @if($shipment->is_delayed)
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-rose-600 text-white shadow-sm">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-rose-600 text-white shadow-sm whitespace-nowrap">
                                         DELAYED
                                     </span>
                                 @elseif($shipment->current_status === 'DELIVERED')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-600 text-white shadow-sm">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-600 text-white shadow-sm whitespace-nowrap">
                                         DELIVERED
                                     </span>
                                 @elseif($shipment->current_status === 'IN_TRANSIT')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-cyan-700 text-white shadow-sm">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-cyan-700 text-white shadow-sm whitespace-nowrap">
                                         IN TRANSIT
                                     </span>
                                 @elseif($shipment->current_status === 'PICKED_UP')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-blue-600 text-white shadow-sm">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-blue-600 text-white shadow-sm whitespace-nowrap">
                                         PICKED UP
                                     </span>
                                 @elseif($shipment->current_status === 'BOOKED')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-700 text-white shadow-sm">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-700 text-white shadow-sm whitespace-nowrap">
                                         BOOKED
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-600 text-white">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-600 text-white whitespace-nowrap">
                                         {{ $shipment->current_status }}
                                     </span>
                                 @endif
