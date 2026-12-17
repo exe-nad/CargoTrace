@@ -271,9 +271,12 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const isLightTheme = () => document.documentElement.classList.contains('light');
+        const getChartTickColor = () => isLightTheme() ? '#1e3a5f' : '#94a3b8';
+
         // 1. Chart: Shipments by Status (Bar Chart)
         const ctxStatus = document.getElementById('shipmentsStatusChart').getContext('2d');
-        new Chart(ctxStatus, {
+        const statusChart = new Chart(ctxStatus, {
             type: 'bar',
             data: {
                 labels: ['In Transit', 'Delivered', 'Delayed', 'Exceptions'],
@@ -303,15 +306,22 @@
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { color: '#94a3b8', font: { size: 10 } }
+                        ticks: { color: getChartTickColor(), font: { size: 10, weight: 'bold' } }
                     },
                     y: {
                         beginAtZero: true,
                         grid: { color: 'rgba(58, 124, 165, 0.15)' },
-                        ticks: { color: '#94a3b8', font: { size: 10 } }
+                        ticks: { color: getChartTickColor(), font: { size: 10 } }
                     }
                 }
             }
+        });
+
+        window.addEventListener('cargotrace:theme-changed', function () {
+            const c = getChartTickColor();
+            statusChart.options.scales.x.ticks.color = c;
+            statusChart.options.scales.y.ticks.color = c;
+            statusChart.update();
         });
 
         // 2. Chart: Delay Rate by Carrier (Doughnut Chart)

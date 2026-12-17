@@ -217,9 +217,17 @@
 
             <!-- Exceptions on this Shipment -->
             <div class="bg-navyink/90 rounded-2xl p-6 border border-steelblue/30 shadow-lg shadow-deepnavy/40 space-y-4 backdrop-blur-md">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-white">Exception Incidents</h3>
-                    <span class="text-xs text-rose-400 font-bold">{{ $shipment->exceptions->count() }} flagged</span>
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Exception Incidents</h3>
+                        <span class="text-xs text-rose-400 font-bold">{{ $shipment->openExceptions()->count() }} aktif / {{ $shipment->exceptions->count() }} total</span>
+                    </div>
+                    @if(auth()->user() && auth()->user()->canManageShipments())
+                        <button type="button" onclick="document.getElementById('shipReportExModal').classList.remove('hidden')"
+                            class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition cursor-pointer flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Laporkan Kendala
+                        </button>
+                    @endif
                 </div>
 
                 <div class="space-y-3">
@@ -233,7 +241,23 @@
                                 </span>
                             </div>
                             <p class="text-slate-300 mt-1">{{ $ex->description }}</p>
-                            <span class="text-[10px] text-slate-400 block mt-2">Detected: {{ $ex->detected_at?->diffForHumans() }}</span>
+                            @if($ex->resolution_notes)
+                                <p class="text-emerald-400 text-[11px] mt-1 font-medium">Resolusi: {{ $ex->resolution_notes }}</p>
+                            @endif
+                            <div class="flex items-center justify-between mt-2 pt-2 border-t border-steelblue/20 gap-2">
+                                <span class="text-[10px] text-slate-400">Detected: {{ $ex->detected_at?->diffForHumans() }}</span>
+                                @if(auth()->user() && auth()->user()->canManageShipments() && $ex->isOpen())
+                                    <form action="{{ route('exceptions.status', $ex->id) }}" method="POST" class="inline">
+                                        @csrf
+                                        <input type="hidden" name="status" value="RESOLVED">
+                                        <input type="hidden" name="normalize_shipment" value="1">
+                                        <input type="hidden" name="resolution_notes" value="Kendala diselesaikan & paket dinormalkan dari detail pengiriman.">
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition cursor-pointer">
+                                            <i class="fa-solid fa-check mr-0.5"></i> Selesaikan &amp; Normalkan
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
                     @empty
                         <div class="p-4 rounded-xl bg-deepnavy/90 border border-emerald-500/30 text-center text-xs text-emerald-300">
@@ -248,4 +272,54 @@
     </div>
 
 </div>
+
+@if(auth()->user() && auth()->user()->canManageShipments())
+<!-- Modal: Laporkan Kendala pada Shipment ini -->
+<div id="shipReportExModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-navyink/95 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-steelblue/40 text-slate-100">
+        <div class="flex items-center justify-between pb-3 border-b border-steelblue/30 mb-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-rose-400"></i> Laporkan Kendala &bull; {{ $shipment->shipment_number }}
+            </h3>
+            <button type="button" onclick="document.getElementById('shipReportExModal').classList.add('hidden')" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form action="{{ route('exceptions.store') }}" method="POST" class="space-y-4">
+            @csrf
+            <input type="hidden" name="shipment_id" value="{{ $shipment->id }}">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-steelblue mb-1">Jenis Kendala *</label>
+                    <select name="exception_type" required class="w-full py-2.5 px-3 text-xs bg-deepnavy/90 border border-steelblue/30 rounded-xl text-slate-100 outline-none">
+                        @foreach(['CUSTOMS_HOLD', 'WEATHER_DELAY', 'PORT_CONGESTION', 'DAMAGED', 'MISROUTED', 'DOCUMENTATION_ISSUE'] as $t)
+                            <option value="{{ $t }}">{{ str_replace('_', ' ', $t) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-steelblue mb-1">Urgensi *</label>
+                    <select name="severity" required class="w-full py-2.5 px-3 text-xs bg-deepnavy/90 border border-steelblue/30 rounded-xl text-slate-100 outline-none">
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM" selected>MEDIUM</option>
+                        <option value="HIGH">HIGH (Tandai Delay)</option>
+                        <option value="CRITICAL">CRITICAL (Darurat)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase text-steelblue mb-1">Deskripsi Masalah *</label>
+                <textarea name="description" rows="3" required placeholder="Jelaskan kendala pengiriman..."
+                    class="w-full py-2.5 px-3 text-xs bg-deepnavy/90 border border-steelblue/30 rounded-xl text-slate-100 placeholder-slate-500 outline-none"></textarea>
+            </div>
+            <div class="pt-3 border-t border-steelblue/30 flex justify-end gap-2">
+                <button type="button" onclick="document.getElementById('shipReportExModal').classList.add('hidden')"
+                    class="px-4 py-2 text-xs font-semibold text-slate-300 bg-deepnavy border border-steelblue/30 rounded-xl">Batal</button>
+                <button type="submit" class="px-5 py-2 text-xs font-extrabold text-deepnavy bg-gradient-to-r from-cargogold-400 to-amber-400 rounded-xl shadow">Kirim Laporan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 @endsection

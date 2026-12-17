@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Notification;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
+use App\Models\TrackingEvent;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
@@ -51,6 +52,27 @@ class ExceptionService
             ]);
         }
 
+        // Log exception checkpoint on timeline so map & route reflect the incident immediately
+        $loc = $shipment->currentLocation ?? $shipment->origin;
+        TrackingEvent::create([
+            'shipment_id' => $shipment->id,
+            'location_id' => $loc?->id,
+            'event_type' => 'EXCEPTION',
+            'status' => $shipment->current_status,
+            'location_name' => $loc?->name ?? 'In Transit Route',
+            'latitude' => $loc?->latitude,
+            'longitude' => $loc?->longitude,
+            'description' => sprintf(
+                '[%s - %s] %s',
+                str_replace('_', ' ', $exception->exception_type),
+                $exception->severity,
+                $exception->description
+            ),
+            'is_exception' => true,
+            'event_time' => $exception->detected_at ?? now(),
+            'created_by' => $actor?->id ?? auth()->id(),
+        ]);
+
         // Notify customer
         if ($shipment->customer) {
             Notification::create([
@@ -78,7 +100,8 @@ class ExceptionService
         ShipmentException $exception,
         string $newStatus,
         ?string $resolutionNotes = null,
-        ?User $actor = null
+        ?User $actor = null,
+        bool $normalizeShipment = true
     ): ShipmentException {
         $validStatuses = ['OPEN', 'INVESTIGATING', 'RESOLVED'];
 
@@ -97,43 +120,76 @@ class ExceptionService
             if ($resolutionNotes) {
                 $updates['resolution_notes'] = $resolutionNotes;
             }
-
-            // Check if there are other open exceptions on the shipment
-            $hasRemainingOpen = ShipmentException::where('shipment_id', $exception->shipment_id)
-                ->where('id', '!=', $exception->id)
-                ->whereIn('status', ['OPEN', 'INVESTIGATING'])
-                ->exists();
-
-            if (!$hasRemainingOpen && $exception->shipment->is_delayed) {
-                // If no remaining open exceptions and estimated_arrival <= expected_arrival, clear delay
-                if ($exception->shipment->estimated_arrival <= $exception->shipment->expected_arrival) {
-                    $exception->shipment->update([
-                        'is_delayed' => false,
-                        'delay_severity' => 'NONE',
-                    ]);
-                }
-            }
-
-            // Notify customer of resolution
-            if ($exception->shipment->customer) {
-                Notification::create([
-                    'user_id' => $exception->shipment->customer_id,
-                    'title' => 'Exception Resolved: ' . str_replace('_', ' ', $exception->exception_type),
-                    'message' => sprintf(
-                        'Exception for shipment #%s has been resolved. Note: %s',
-                        $exception->shipment->shipment_number,
-                        $resolutionNotes ?? 'Resolved by operations team.'
-                    ),
-                    'type' => 'success',
-                    'link' => route('tracking.show', $exception->shipment->shipment_number),
-                ]);
-            }
+        } elseif ($exception->status === 'RESOLVED') {
+            $updates['resolved_at'] = null;
+            $updates['resolved_by'] = null;
         }
 
         $exception->update($updates);
 
+        if ($newStatus === 'RESOLVED') {
+            $shipment = $exception->shipment;
+
+            // Check if there are other open exceptions remaining on this shipment
+            $hasRemainingOpen = ShipmentException::where('shipment_id', $exception->shipment_id)
+                ->whereIn('status', ['OPEN', 'INVESTIGATING'])
+                ->exists();
+
+            if (!$hasRemainingOpen && $shipment) {
+                $canClearDelay = $normalizeShipment
+                    || ($shipment->estimated_arrival && $shipment->expected_arrival && $shipment->estimated_arrival->lte($shipment->expected_arrival));
+
+                if ($canClearDelay && ($shipment->is_delayed || $shipment->delay_severity !== 'NONE')) {
+                    $shipmentUpdates = [
+                        'is_delayed' => false,
+                        'delay_hours' => 0,
+                        'delay_severity' => 'NONE',
+                    ];
+                    if ($shipment->expected_arrival && $shipment->estimated_arrival && $shipment->estimated_arrival->gt($shipment->expected_arrival)) {
+                        $shipmentUpdates['estimated_arrival'] = $shipment->expected_arrival;
+                    }
+                    $shipment->update($shipmentUpdates);
+                }
+
+                // Append a clean normal checkpoint so timeline & map confirm normal operations resumed
+                $loc = $shipment->currentLocation ?? $shipment->origin;
+                TrackingEvent::create([
+                    'shipment_id' => $shipment->id,
+                    'location_id' => $loc?->id,
+                    'event_type' => 'CHECKPOINT',
+                    'status' => $shipment->current_status,
+                    'location_name' => $loc?->name ?? 'Operations Center',
+                    'latitude' => $loc?->latitude,
+                    'longitude' => $loc?->longitude,
+                    'description' => sprintf(
+                        'Kendala %s telah diselesaikan (%s). Pengiriman kembali berjalan normal.',
+                        str_replace('_', ' ', $exception->exception_type),
+                        $resolutionNotes ?? 'Resolved by operations team'
+                    ),
+                    'is_exception' => false,
+                    'event_time' => now(),
+                    'created_by' => $actor?->id ?? auth()->id(),
+                ]);
+            }
+
+            // Notify customer of resolution
+            if ($shipment && $shipment->customer) {
+                Notification::create([
+                    'user_id' => $shipment->customer_id,
+                    'title' => 'Exception Resolved: ' . str_replace('_', ' ', $exception->exception_type),
+                    'message' => sprintf(
+                        'Kendala pada pengiriman #%s telah diselesaikan dan paket kembali normal. Catatan: %s',
+                        $shipment->shipment_number,
+                        $resolutionNotes ?? 'Resolved by operations team.'
+                    ),
+                    'type' => 'success',
+                    'link' => route('tracking.show', $shipment->shipment_number),
+                ]);
+            }
+        }
+
         $this->auditService->log('UPDATE_EXCEPTION_STATUS', $exception, $oldValues, $exception->toArray(), $actor);
 
-        return $exception;
+        return $exception->fresh();
     }
 }

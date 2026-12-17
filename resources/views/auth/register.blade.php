@@ -30,6 +30,13 @@
         }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/cargotrace-light-theme.css') }}">
+    <script>
+        if (localStorage.getItem('cargotrace_theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        }
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -43,7 +50,7 @@
 <body class="bg-deepnavy min-h-screen flex items-center justify-center p-4 py-8 sm:py-12 relative overflow-y-auto">
 
     <!-- Ambient Ocean Lighting Background -->
-    <div class="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-oceanblue/40 via-navyink to-deepnavy pointer-events-none"></div>
+    <div class="auth-ambient fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-oceanblue/40 via-navyink to-deepnavy pointer-events-none"></div>
 
     <div class="relative z-10 max-w-xl w-full bg-navyink/95 backdrop-blur-2xl rounded-3xl p-6 sm:p-10 shadow-2xl border border-steelblue/40 text-slate-100 my-auto">
         <!-- Top Navigation -->
@@ -60,7 +67,7 @@
 
         <!-- Logo -->
         <div class="text-center mb-6">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navyink via-deepnavy to-navyink border border-cargogold-600/50 mx-auto p-2 shadow-xl shadow-cargogold-600/10 flex items-center justify-center mb-2">
+            <div class="ct-logo-badge w-14 h-14 rounded-2xl bg-gradient-to-br from-navyink via-deepnavy to-navyink border border-cargogold-600/50 mx-auto p-2 shadow-xl shadow-cargogold-600/10 flex items-center justify-center mb-2">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                     <ellipse cx="32" cy="32" rx="27" ry="12" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 2" transform="rotate(-25 32 32)"/>
                     <circle cx="32" cy="32" r="21" stroke="#d4af37" stroke-width="1.2" stroke-opacity="0.35"/>

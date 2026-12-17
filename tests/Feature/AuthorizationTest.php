@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
+use App\Models\ShipmentException;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,5 +78,127 @@ class AuthorizationTest extends TestCase
 
         $this->actingAs($customer)->get('/audit-logs')->assertStatus(403);
         $this->actingAs($operator)->get('/audit-logs')->assertStatus(403);
+    }
+
+    public function test_customer_only_sees_own_exception_count_and_not_global_exceptions(): void
+    {
+        $customerClean = User::factory()->create(['role' => 'customer']);
+        $customerAffected = User::factory()->create(['role' => 'customer']);
+
+        $carrier = Carrier::create(['code' => 'CAR-EX', 'name' => 'OceanLine']);
+        $origin = Location::create(['code' => 'EX-O', 'name' => 'Port O', 'city' => 'Origin', 'country' => 'ID', 'latitude' => 1, 'longitude' => 101]);
+        $dest = Location::create(['code' => 'EX-D', 'name' => 'Port D', 'city' => 'Dest', 'country' => 'SG', 'latitude' => 2, 'longitude' => 103]);
+
+        $cleanShipment = Shipment::create([
+            'shipment_number' => 'SHP-CLEAN-01',
+            'customer_id' => $customerClean->id,
+            'carrier_id' => $carrier->id,
+            'origin_id' => $origin->id,
+            'destination_id' => $dest->id,
+            'cargo_type' => 'Textiles',
+            'total_weight' => 100,
+            'total_volume' => 2,
+            'expected_departure' => Carbon::now(),
+            'expected_arrival' => Carbon::now()->addDays(3),
+            'estimated_arrival' => Carbon::now()->addDays(3),
+            'current_status' => 'IN_TRANSIT',
+        ]);
+
+        $affectedShipment = Shipment::create([
+            'shipment_number' => 'SHP-AFFECT-01',
+            'customer_id' => $customerAffected->id,
+            'carrier_id' => $carrier->id,
+            'origin_id' => $origin->id,
+            'destination_id' => $dest->id,
+            'cargo_type' => 'Electronics',
+            'total_weight' => 200,
+            'total_volume' => 3,
+            'expected_departure' => Carbon::now(),
+            'expected_arrival' => Carbon::now()->addDays(3),
+            'estimated_arrival' => Carbon::now()->addDays(5),
+            'current_status' => 'IN_TRANSIT',
+            'is_delayed' => true,
+        ]);
+
+        ShipmentException::create([
+            'shipment_id' => $affectedShipment->id,
+            'exception_type' => 'CUSTOMS_HOLD',
+            'severity' => 'HIGH',
+            'status' => 'OPEN',
+            'description' => 'Pending manifest review at destination customs.',
+            'detected_at' => Carbon::now(),
+        ]);
+
+        // Clean customer should see 0 open incidents and must NOT see the other customer's exception
+        $cleanRes = $this->actingAs($customerClean)->get('/exceptions');
+        $cleanRes->assertStatus(200);
+        $cleanRes->assertViewHas('totalOpen', 0);
+        $cleanRes->assertDontSee('Pending manifest review at destination customs.');
+
+        // Affected customer sees their 1 open incident
+        $affectedRes = $this->actingAs($customerAffected)->get('/exceptions');
+        $affectedRes->assertStatus(200);
+        $affectedRes->assertViewHas('totalOpen', 1);
+        $affectedRes->assertSee('Pending manifest review at destination customs.');
+    }
+
+    public function test_operator_can_report_and_resolve_exception_to_restore_normal_status(): void
+    {
+        $operator = User::factory()->create(['role' => 'operator']);
+        $customer = User::factory()->create(['role' => 'customer']);
+
+        $carrier = Carrier::create(['code' => 'CAR-OP', 'name' => 'FastCargo']);
+        $origin = Location::create(['code' => 'OP-O', 'name' => 'Origin Hub', 'city' => 'Jakarta', 'country' => 'ID', 'latitude' => -6.1, 'longitude' => 106.8]);
+        $dest = Location::create(['code' => 'OP-D', 'name' => 'Dest Hub', 'city' => 'Surabaya', 'country' => 'ID', 'latitude' => -7.2, 'longitude' => 112.7]);
+
+        $shipment = Shipment::create([
+            'shipment_number' => 'SHP-OP-FLOW',
+            'customer_id' => $customer->id,
+            'carrier_id' => $carrier->id,
+            'origin_id' => $origin->id,
+            'destination_id' => $dest->id,
+            'cargo_type' => 'Machinery',
+            'total_weight' => 500,
+            'total_volume' => 5,
+            'expected_departure' => Carbon::now(),
+            'expected_arrival' => Carbon::now()->addDays(2),
+            'estimated_arrival' => Carbon::now()->addDays(2),
+            'current_status' => 'IN_TRANSIT',
+            'is_delayed' => false,
+        ]);
+
+        // 1. Operator reports a HIGH severity exception
+        $this->actingAs($operator)->post('/exceptions', [
+            'shipment_id' => $shipment->id,
+            'exception_type' => 'WEATHER_DELAY',
+            'severity' => 'HIGH',
+            'description' => 'Badai gelombang tinggi di selat.',
+        ])->assertRedirect();
+
+        $shipment->refresh();
+        $this->assertTrue((bool) $shipment->is_delayed);
+
+        $exception = ShipmentException::where('shipment_id', $shipment->id)->first();
+        $this->assertNotNull($exception);
+        $this->assertSame('OPEN', $exception->status);
+
+        // 2. Operator resolves and normalizes the shipment
+        $this->actingAs($operator)->post("/exceptions/{$exception->id}/status", [
+            'status' => 'RESOLVED',
+            'normalize_shipment' => '1',
+            'resolution_notes' => 'Cuaca kembali tenang dan kapal melanjutkan rute normal.',
+        ])->assertRedirect();
+
+        $exception->refresh();
+        $shipment->refresh();
+
+        $this->assertSame('RESOLVED', $exception->status);
+        $this->assertFalse((bool) $shipment->is_delayed);
+        $this->assertSame('NONE', $shipment->delay_severity);
+
+        // Counter reflects 0 open and 1 resolved
+        $res = $this->actingAs($operator)->get('/exceptions');
+        $res->assertViewHas('totalOpen', 0);
+        $res->assertViewHas('totalResolved', 1);
     }
 }

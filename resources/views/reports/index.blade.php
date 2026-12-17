@@ -117,19 +117,23 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const isLightTheme = () => document.documentElement.classList.contains('light');
+        const getPrimaryTick = () => isLightTheme() ? '#0c2d52' : '#cbd5e1';
+        const getSecondaryTick = () => isLightTheme() ? '#334155' : '#94a3b8';
+
         // 1. Exception Root Causes
         const ctxEx = document.getElementById('exceptionsChart').getContext('2d');
         const exLabels = {!! json_encode(array_keys($exceptionsByType)) !!}.map(l => l.replace(/_/g, ' '));
         const exValues = {!! json_encode(array_values($exceptionsByType)) !!};
 
-        new Chart(ctxEx, {
+        const exChart = new Chart(ctxEx, {
             type: 'bar',
             data: {
                 labels: exLabels,
                 datasets: [{
                     label: 'Incidents',
                     data: exValues,
-                    backgroundColor: '#3a7ca5',
+                    backgroundColor: '#0284c7',
                     borderRadius: 6
                 }]
             },
@@ -139,8 +143,8 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { beginAtZero: true, grid: { color: 'rgba(58, 124, 165, 0.15)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-                    y: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 10 } } }
+                    x: { beginAtZero: true, grid: { color: 'rgba(58, 124, 165, 0.15)' }, ticks: { color: getSecondaryTick(), font: { size: 10 } } },
+                    y: { grid: { display: false }, ticks: { color: getPrimaryTick(), font: { size: 10, weight: 'bold' } } }
                 }
             }
         });
@@ -151,7 +155,7 @@
         const cTotals = {!! json_encode($carriersPerformance->pluck('total')) !!};
         const cDelayed = {!! json_encode($carriersPerformance->pluck('delayed')) !!};
 
-        new Chart(ctxCarrier, {
+        const carrierChart = new Chart(ctxCarrier, {
             type: 'bar',
             data: {
                 labels: cLabels,
@@ -164,13 +168,26 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                    legend: { labels: { color: getPrimaryTick(), font: { size: 11, weight: 'bold' } } }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-                    y: { beginAtZero: true, grid: { color: 'rgba(58, 124, 165, 0.15)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    x: { grid: { display: false }, ticks: { color: getSecondaryTick(), font: { size: 10, weight: 'bold' } } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(58, 124, 165, 0.15)' }, ticks: { color: getSecondaryTick(), font: { size: 10 } } }
                 }
             }
+        });
+
+        window.addEventListener('cargotrace:theme-changed', function () {
+            const p = getPrimaryTick();
+            const s = getSecondaryTick();
+            exChart.options.scales.x.ticks.color = s;
+            exChart.options.scales.y.ticks.color = p;
+            exChart.update();
+
+            carrierChart.options.plugins.legend.labels.color = p;
+            carrierChart.options.scales.x.ticks.color = s;
+            carrierChart.options.scales.y.ticks.color = s;
+            carrierChart.update();
         });
     });
 </script>

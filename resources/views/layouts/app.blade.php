@@ -54,6 +54,15 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+    <!-- Light Mode Bright Ocean Blue Theme -->
+    <link rel="stylesheet" href="{{ asset('css/cargotrace-light-theme.css') }}">
+    <script>
+        if (localStorage.getItem('cargotrace_theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        }
+    </script>
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
         body {
@@ -224,7 +233,7 @@
     <aside class="w-64 bg-slate-900 dark:bg-[#070e22] text-slate-300 flex flex-col flex-shrink-0 z-30 select-none border-r border-slate-800 dark:border-navyink">
         <!-- Brand Header (Gold Theme: Globe + Track + Vessel) -->
         <a href="{{ url('/') }}" class="h-20 flex items-center px-6 space-x-3 border-b border-slate-800/80 dark:border-navyink/80 group">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-navyink via-deepnavy to-navyink border border-cargogold-600/50 p-1.5 shadow-lg shadow-cargogold-600/10 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+            <div class="ct-logo-badge w-11 h-11 rounded-xl bg-gradient-to-br from-navyink via-deepnavy to-navyink border border-cargogold-600/50 p-1.5 shadow-lg shadow-cargogold-600/10 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                     <ellipse cx="32" cy="32" rx="27" ry="12" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 2" transform="rotate(-25 32 32)"/>
                     <circle cx="32" cy="32" r="21" stroke="#d4af37" stroke-width="1.2" stroke-opacity="0.35"/>
@@ -269,7 +278,11 @@
                 <i class="fa-solid fa-triangle-exclamation w-6 text-base text-amber-400"></i>
                 <span class="ml-2">Exceptions</span>
                 @php
-                    $pendingEx = \App\Models\ShipmentException::whereIn('status', ['OPEN', 'INVESTIGATING'])->count();
+                    $exBadgeQuery = \App\Models\ShipmentException::whereIn('status', ['OPEN', 'INVESTIGATING']);
+                    if (auth()->user() && auth()->user()->isCustomer()) {
+                        $exBadgeQuery->whereHas('shipment', fn ($q) => $q->where('customer_id', auth()->id()));
+                    }
+                    $pendingEx = $exBadgeQuery->count();
                 @endphp
                 @if($pendingEx > 0)
                     <span class="ml-auto px-2 py-0.5 text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full">{{ $pendingEx }}</span>
@@ -455,7 +468,7 @@
                 <!-- User Profile Link (Direct Click to Profile Page) -->
                 @auth
                 <a href="{{ route('profile.show') }}" title="Buka Profil Pengguna" class="flex items-center space-x-3 pl-3 pr-2 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-navyink/90 border border-transparent hover:border-steelblue/30 transition group cursor-pointer">
-                    <div class="w-9 h-9 rounded-full bg-slate-800 dark:bg-deepnavy text-cargogold-400 font-bold text-xs flex items-center justify-center border-2 border-cargogold-500/50 shadow-sm group-hover:scale-105 group-hover:border-cargogold-400 transition">
+                    <div class="ct-logo-badge w-9 h-9 rounded-full bg-slate-800 dark:bg-deepnavy text-cargogold-400 font-bold text-xs flex items-center justify-center border-2 border-cargogold-500/50 shadow-sm group-hover:scale-105 group-hover:border-cargogold-400 transition">
                         {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                     </div>
                     <div class="hidden md:block text-left">
@@ -565,11 +578,13 @@
                     appHtmlElement.classList.add('light');
                     appThemeIcon.className = 'fa-solid fa-sun text-xs text-amber-500';
                     localStorage.setItem('cargotrace_theme', 'light');
+                    window.dispatchEvent(new CustomEvent('cargotrace:theme-changed', { detail: { theme: 'light' } }));
                 } else {
                     appHtmlElement.classList.remove('light');
                     appHtmlElement.classList.add('dark');
                     appThemeIcon.className = 'fa-solid fa-moon text-xs text-cargogold-400';
                     localStorage.setItem('cargotrace_theme', 'dark');
+                    window.dispatchEvent(new CustomEvent('cargotrace:theme-changed', { detail: { theme: 'dark' } }));
                 }
             });
         }

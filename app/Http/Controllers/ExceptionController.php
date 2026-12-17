@@ -19,10 +19,21 @@ class ExceptionController extends Controller
     public function index(Request $request): View
     {
         $user = Auth::user();
-        $query = ShipmentException::with(['shipment.carrier', 'shipment.customer', 'resolver']);
+        $baseQuery = ShipmentException::with(['shipment.carrier', 'shipment.customer', 'resolver']);
 
         if ($user && $user->isCustomer()) {
-            $query->whereHas('shipment', fn ($q) => $q->where('customer_id', $user->id));
+            $baseQuery->whereHas('shipment', fn ($q) => $q->where('customer_id', $user->id));
+        }
+
+        // Dynamic live counters across user's visible exceptions
+        $totalOpen = (clone $baseQuery)->where('status', 'OPEN')->count();
+        $totalInvestigating = (clone $baseQuery)->where('status', 'INVESTIGATING')->count();
+        $totalResolved = (clone $baseQuery)->where('status', 'RESOLVED')->count();
+
+        $query = clone $baseQuery;
+
+        if ($request->filled('shipment_id')) {
+            $query->where('shipment_id', (int) $request->shipment_id);
         }
 
         if ($request->filled('type')) {
@@ -39,12 +50,20 @@ class ExceptionController extends Controller
 
         $exceptions = $query->latest('detected_at')->paginate(15)->withQueryString();
 
-        // Metrics for exceptions page
-        $totalOpen = (clone $query)->where('status', 'OPEN')->count();
-        $totalInvestigating = (clone $query)->where('status', 'INVESTIGATING')->count();
-        $totalResolved = (clone $query)->where('status', 'RESOLVED')->count();
+        $availableShipments = ($user && $user->canManageShipments())
+            ? Shipment::with(['carrier', 'origin', 'destination'])
+                ->orderByRaw("CASE WHEN current_status = 'DELIVERED' THEN 1 ELSE 0 END")
+                ->latest()
+                ->get()
+            : collect();
 
-        return view('exceptions.index', compact('exceptions', 'totalOpen', 'totalInvestigating', 'totalResolved'));
+        return view('exceptions.index', compact(
+            'exceptions',
+            'totalOpen',
+            'totalInvestigating',
+            'totalResolved',
+            'availableShipments'
+        ));
     }
 
     public function store(Request $request): RedirectResponse
@@ -78,16 +97,26 @@ class ExceptionController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'in:OPEN,INVESTIGATING,RESOLVED'],
             'resolution_notes' => ['nullable', 'string', 'max:1000'],
+            'normalize_shipment' => ['nullable', 'boolean'],
         ]);
 
         $exception = ShipmentException::findOrFail($id);
+        $normalize = $request->has('normalize_shipment')
+            ? $request->boolean('normalize_shipment')
+            : ($validated['status'] === 'RESOLVED');
+
         $this->exceptionService->updateStatus(
             $exception,
             $validated['status'],
             $validated['resolution_notes'] ?? null,
-            $user
+            $user,
+            $normalize
         );
 
-        return back()->with('success', sprintf('Exception #%d status updated to %s.', $exception->id, $validated['status']));
+        $msg = $validated['status'] === 'RESOLVED'
+            ? sprintf('Kendala #%d berhasil diselesaikan (RESOLVED) dan status pengiriman diperbarui.', $exception->id)
+            : sprintf('Exception #%d status updated to %s.', $exception->id, $validated['status']);
+
+        return back()->with('success', $msg);
     }
 }

@@ -77,6 +77,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
 
+    <!-- Light Mode Bright Ocean Blue Theme -->
+    <link rel="stylesheet" href="{{ asset('css/cargotrace-light-theme.css') }}">
+    <script>
+        if (localStorage.getItem('cargotrace_theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        }
+    </script>
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -138,7 +147,7 @@
 
             <!-- Brand Logo (Gold Theme: Globe + Track + Vessel) -->
             <a href="{{ url('/') }}" class="flex items-center gap-3.5 group">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-navyink via-deepnavy to-navyink border border-cargogold-500/50 p-2 shadow-xl shadow-cargogold-600/15 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                <div class="ct-logo-badge w-12 h-12 rounded-2xl bg-gradient-to-br from-navyink via-deepnavy to-navyink border border-cargogold-500/50 p-2 shadow-xl shadow-cargogold-600/15 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full filter drop-shadow">
                         <ellipse cx="32" cy="32" rx="27" ry="12" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="4 2" transform="rotate(-25 32 32)"/>
                         <circle cx="32" cy="32" r="21" stroke="#d4af37" stroke-width="1.2" stroke-opacity="0.35"/>
@@ -277,8 +286,8 @@
         <div class="absolute inset-0 z-0 overflow-hidden">
 
             <!-- Deep Ocean Multi-layer Tint Gradients (Ensures 100% crisp text readability) -->
-            <div class="absolute inset-0 bg-gradient-to-b from-deepnavy/80 via-deepnavy/75 to-deepnavy z-10 pointer-events-none"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-oceanblue/25 via-navyink/70 to-deepnavy z-10 pointer-events-none"></div>
+            <div class="hero-veil-1 absolute inset-0 bg-gradient-to-b from-deepnavy/80 via-deepnavy/75 to-deepnavy z-10 pointer-events-none"></div>
+            <div class="hero-veil-2 absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-oceanblue/25 via-navyink/70 to-deepnavy z-10 pointer-events-none"></div>
 
             <!-- Slide 0: Mega Cargo Ship Traversing Deep Ocean at Night (Real Photo + Motion) -->
             <div class="carousel-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100" id="slide-0">

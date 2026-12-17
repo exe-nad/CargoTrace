@@ -5,7 +5,7 @@
 @section('main_class', 'p-0 overflow-hidden relative')
 
 @section('content')
-<div class="relative w-full h-[calc(100vh-5rem)] bg-[#030712] overflow-hidden select-none">
+<div class="globe-space-room relative w-full h-[calc(100vh-5rem)] bg-[#030712] overflow-hidden select-none">
 
     <!-- Subtle Space Starfield Layer behind the Globe -->
     <div class="pointer-events-none absolute inset-0 opacity-70"
