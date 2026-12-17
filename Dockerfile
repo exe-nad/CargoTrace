@@ -34,7 +34,7 @@ COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 
 # Setup Entrypoint Script
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction

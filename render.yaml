@@ -20,3 +20,5 @@ services:
         value: file
       - key: SESSION_DRIVER
         value: file
+      - key: LOG_CHANNEL
+        value: stderr

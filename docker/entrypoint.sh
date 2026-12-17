@@ -9,10 +9,17 @@ if [ ! -f /var/www/html/.env ]; then
     cp /var/www/html/.env.example /var/www/html/.env
 fi
 
-# 2. Generate Application Key if not set
-if ! grep -q "APP_KEY=base64:" /var/www/html/.env; then
+# 2. Generate Application Key if not provided via environment or .env
+if [ -z "$APP_KEY" ] && ! grep -q "APP_KEY=base64:" /var/www/html/.env; then
     echo "[CargoTrace] Generating application encryption key..."
     php artisan key:generate --force
+fi
+
+# 2b. Bind Nginx dynamically to Render's $PORT if provided (defaults to 80)
+if [ -n "$PORT" ] && [ "$PORT" != "80" ]; then
+    echo "[CargoTrace] Configuring Nginx to listen on port ${PORT}..."
+    sed -i "s/listen 80;/listen ${PORT};/g" /etc/nginx/http.d/default.conf
+    sed -i "s/listen \[::\]:80;/listen [::]:${PORT};/g" /etc/nginx/http.d/default.conf
 fi
 
 # 3. Setup SQLite Database
