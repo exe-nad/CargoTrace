@@ -1,27 +1,17 @@
-# CargoTrace - Production Dockerfile for International Cloud Hosting
+# CargoTrace - Fast Production Dockerfile for Render / Cloud Hosting
 FROM php:8.3-fpm-alpine
 
-# Set working directory
 WORKDIR /var/www/html
 
-# Install required system packages & libraries
+# Install minimal runtime packages & SQLite/mbstring only (UI uses CDN + static public assets)
 RUN apk add --no-cache \
     nginx \
     curl \
-    git \
-    libpng-dev \
-    libxml2-dev \
-    libzip-dev \
-    zip \
     unzip \
     sqlite \
     sqlite-dev \
     oniguruma-dev \
-    nodejs \
-    npm
-
-# Install PHP production extensions
-RUN docker-php-ext-install pdo pdo_mysql pdo_sqlite mbstring zip exif pcntl bcmath gd
+    && docker-php-ext-install pdo pdo_sqlite mbstring
 
 # Install Composer binary from official image
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -29,18 +19,14 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Copy application files
 COPY . /var/www/html
 
-# Configure Nginx
+# Configure Nginx & Entrypoint (normalize CRLF -> LF for Windows commits)
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
-
-# Setup Entrypoint Script
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /etc/nginx/http.d/default.conf /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
-
-# Build frontend assets if package.json exists
-RUN if [ -f "package.json" ]; then npm install && npm run build || true; fi
 
 # Configure directories & permissions
 RUN mkdir -p /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database \
