@@ -201,4 +201,46 @@ class AuthorizationTest extends TestCase
         $res->assertViewHas('totalOpen', 0);
         $res->assertViewHas('totalResolved', 1);
     }
+
+    public function test_admin_can_monitor_selected_customer_login_history(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $targetCustomer = User::factory()->create([
+            'role' => 'customer',
+            'name' => 'David Miller',
+            'email' => 'david.livecoding@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+        $otherCustomer = User::factory()->create([
+            'role' => 'customer',
+            'name' => 'Other Customer',
+            'email' => 'other@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+
+        // Both customers log in through /login
+        $this->post('/login', ['email' => $targetCustomer->email, 'password' => 'password123'])->assertRedirect('/dashboard');
+        $this->post('/logout')->assertRedirect('/login');
+        $this->post('/login', ['email' => $otherCustomer->email, 'password' => 'password123'])->assertRedirect('/dashboard');
+        $this->post('/logout')->assertRedirect('/login');
+
+        // Admin views filtered customer login history on /audit-logs
+        $auditRes = $this->actingAs($admin)->get('/audit-logs?customer_id=' . $targetCustomer->id);
+        $auditRes->assertStatus(200);
+        $auditRes->assertSee('Riwayat Login Customer (Live Monitoring)');
+        $auditRes->assertSee('david.livecoding@example.com');
+        $auditRes->assertViewHas('customerLoginSuccessCount', 1);
+        $auditRes->assertViewHas('customerLoginLogs', function ($logs) use ($targetCustomer) {
+            return $logs->count() === 2 && $logs->every(fn ($log) => $log->user_id === $targetCustomer->id);
+        });
+
+        // Admin also sees customer login history directly on /dashboard
+        $dashRes = $this->actingAs($admin)->get('/dashboard?login_customer_id=' . $targetCustomer->id);
+        $dashRes->assertStatus(200);
+        $dashRes->assertSee('Riwayat Login Customer Terbaru');
+        $dashRes->assertSee('david.livecoding@example.com');
+        $dashRes->assertViewHas('customerLoginHistory', function ($logs) use ($targetCustomer) {
+            return $logs->count() === 1 && $logs->every(fn ($log) => $log->user_id === $targetCustomer->id);
+        });
+    }
 }

@@ -265,6 +265,77 @@
         @endif
     </div>
 
+    @if(auth()->user() && auth()->user()->isAdmin())
+    <!-- Admin Monitoring Panel: Customer Login History -->
+    <div class="bg-navyink/90 rounded-2xl border border-steelblue/30 shadow-xl shadow-deepnavy/50 overflow-hidden backdrop-blur-md">
+        <div class="px-6 py-4 border-b border-navyink flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-clock text-cargogold-400"></i>
+                    <span>Riwayat Login Customer Terbaru</span>
+                </h3>
+                <p class="text-xs text-duskblue mt-0.5">Pantau aktivitas login customer secara langsung dari halaman Admin</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <form action="{{ route('dashboard') }}" method="GET" class="flex items-center gap-2">
+                    <select name="login_customer_id" onchange="this.form.submit()"
+                        class="py-1.5 px-3 text-xs bg-deepnavy/90 border border-steelblue/30 rounded-xl text-slate-200 outline-none focus:ring-2 focus:ring-oceanblue">
+                        <option value="">Semua Customer</option>
+                        @foreach($customersList as $cust)
+                            <option value="{{ $cust->id }}" {{ $selectedLoginCustomerId === $cust->id ? 'selected' : '' }}>
+                                {{ $cust->name }} ({{ $cust->email }})
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+                <a href="{{ route('audit.index', ['action' => 'LOGIN_SUCCESS']) }}"
+                    class="px-3 py-1.5 text-xs font-bold text-cyan-300 bg-oceanblue/30 hover:bg-oceanblue/50 border border-steelblue/40 rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clipboard-list text-[11px]"></i> Semua Log
+                </a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-deepnavy/90 border-b border-navyink text-[11px] font-bold uppercase tracking-wider text-steelblue">
+                        <th class="py-3 px-6">Waktu Login</th>
+                        <th class="py-3 px-6">Customer</th>
+                        <th class="py-3 px-6">Email</th>
+                        <th class="py-3 px-6">Metode</th>
+                        <th class="py-3 px-6 text-right">IP Address</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-navyink/80 text-slate-200">
+                    @forelse($customerLoginHistory as $clog)
+                        <tr class="hover:bg-oceanblue/20 transition">
+                            <td class="py-3 px-6 font-mono text-slate-300 whitespace-nowrap">
+                                {{ $clog->created_at->format('Y-m-d H:i:s') }}
+                                <span class="text-[10px] text-steelblue block">{{ $clog->created_at->diffForHumans() }}</span>
+                            </td>
+                            <td class="py-3 px-6 font-bold text-white whitespace-nowrap">{{ $clog->user?->name }}</td>
+                            <td class="py-3 px-6 font-mono text-cargogold-400">{{ $clog->user?->email }}</td>
+                            <td class="py-3 px-6">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    {{ $clog->action }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-6 text-right font-mono text-slate-400">{{ $clog->ip_address }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-slate-400">
+                                Belum ada riwayat login customer yang tercatat.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
+
 </div>
 @endsection
 

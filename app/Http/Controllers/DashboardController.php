@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Carrier;
 use App\Models\Notification;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
+use App\Models\User;
 use App\Services\ShipmentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -84,6 +86,26 @@ class DashboardController extends Controller
         $notifications = $user ? $user->notifications()->latest()->limit(5)->get() : collect();
         $unreadNotificationCount = $user ? $user->notifications()->where('is_read', false)->count() : 0;
 
+        // 7. Admin Monitoring: Customer Login History
+        $customersList = collect();
+        $customerLoginHistory = collect();
+        $selectedLoginCustomerId = $request->filled('login_customer_id') ? (int) $request->input('login_customer_id') : null;
+
+        if ($user && $user->isAdmin()) {
+            $customersList = User::where('role', 'customer')->orderBy('name')->get();
+            $customerLoginHistory = AuditLog::with('user')
+                ->whereIn('action', ['LOGIN_SUCCESS', 'API_LOGIN'])
+                ->whereHas('user', function ($q) use ($selectedLoginCustomerId) {
+                    $q->where('role', 'customer');
+                    if ($selectedLoginCustomerId) {
+                        $q->where('id', $selectedLoginCustomerId);
+                    }
+                })
+                ->latest('created_at')
+                ->limit(8)
+                ->get();
+        }
+
         return view('dashboard.index', compact(
             'totalShipments',
             'inTransitCount',
@@ -96,7 +118,10 @@ class DashboardController extends Controller
             'mapShipments',
             'recentShipments',
             'notifications',
-            'unreadNotificationCount'
+            'unreadNotificationCount',
+            'customersList',
+            'customerLoginHistory',
+            'selectedLoginCustomerId'
         ));
     }
 }
